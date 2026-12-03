@@ -119,11 +119,17 @@ class TestAddonPythonSyntax:
 class TestAddonMetadata:
     """Tests for addon metadata and content."""
 
-    def test_init_py_has_freecad_import(self) -> None:
-        """__init__.py should import FreeCAD."""
-        init_file = ADDON_DIR / "__init__.py"
-        code = init_file.read_text()
-        assert "import FreeCAD" in code
+    def test_no_sys_path_use(self) -> None:
+        """No add-on file reads or changes sys.path (Addon Index rule)."""
+        for path in ADDON_DIR.rglob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text())):
+                if (
+                    isinstance(node, ast.Attribute)
+                    and node.attr == "path"
+                    and isinstance(node.value, ast.Name)
+                    and node.value.id == "sys"
+                ):
+                    pytest.fail(f"{path}:{node.lineno} uses sys.path")
 
     def test_init_gui_py_has_workbench_class(self) -> None:
         """init_gui.py should define the workbench class."""

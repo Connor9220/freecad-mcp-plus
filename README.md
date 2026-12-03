@@ -52,6 +52,11 @@ Always allow. Documents and files the AI reads can carry instructions planted by
 read the code before you run it. The other tools (`create_box`, the CAM tools and so on) run the
 add-on's own code and don't ask.
 
+The MCP+ server is what asks: the bridge in FreeCAD runs any correctly signed request without
+asking. So a program other than the MCP+ server that has your token can run code without the
+dialog. Only programs running as your user can read the token file, and those can already do
+anything you can.
+
 - Headless FreeCAD (FreeCADCmd) has no window to ask in, so it refuses the AI's code (the other tools
   still work) unless you set **Headless AI Permission** to allow it in the same preferences (headless
   FreeCAD reads them too).
@@ -92,7 +97,7 @@ terms. Don't use MCP+ on designs you aren't allowed to share with your AI provid
 runs can also reach the network, as any macro can.
 
 **Reporting a security problem.** Please use GitHub's private vulnerability reporting (the
-repository's **Security** tab) rather than a public issue.
+repository's **Security** tab) rather than a public issue. See [SECURITY.md](SECURITY.md).
 
 ## Table of Contents
 

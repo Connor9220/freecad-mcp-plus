@@ -1,4 +1,39 @@
-# Robust MCP Bridge Workbench Release Notes
+# MCP+ Release Notes
+
+## Version 0.7.1 (2026-12-02)
+
+### Added
+
+- **Approval before AI code runs**: FreeCAD shows the code and asks before `execute_python`,
+  `execute_python_file`, `safe_execute`, `run_macro` or `fc_eval` runs it (once, this session or
+  always; Cancel by default). Headless FreeCAD refuses unless **Headless AI Permission** allows it.
+- **One undo step per run**: everything a run changes undoes in one step.
+- **Signed requests and answers**: every request and answer is signed with the token, which can't be
+  turned off. Unsigned requests, GETs and requests from web pages get a 403.
+- **Remote connections**: Listen on takes localhost plus one other address, encrypted with TLS-PSK;
+  FreeCAD asks the first time each other computer connects.
+- **SECURITY.md** with supported versions and how to report a vulnerability.
+
+### Changed
+
+- Agent files live in a private work dir instead of `/tmp`.
+- Importing the add-on starts nothing; auto-start runs from the workbench at GUI startup.
+- The bridge scripts no longer change `sys.path`.
+
+### Fixed
+
+- Running `blocking_bridge.py` or `startup_bridge.py` from a plain checkout broke the bridge's
+  relative imports, so approvals were denied.
+- The screenshot temp file is removed when saving the image fails.
+
+## Version 0.7.0 (2026-10-28)
+
+First stable release of MCP+.
+
+- CAM tools, GUI health tools and GuiDriver for FreeCAD CAM
+- Per-user auth token required by default; settings under Edit > Preferences > MCP+
+- Paged non-blocking output for long Python runs
+- Fixes for pad/revolve/groove, sketch info, screenshots and package.xml
 
 ## Version 0.6.2 (2026-01-18)
 

@@ -1,33 +1,8 @@
 # Changelog
 
-This project uses **component-specific versioning**. Each component has its own
-release notes and version history.
+The add-on and the MCP server it bundles are released together as MCP+, with one version and git
+tags `vX.Y.Z`. Each release's notes are in
+[freecad/MCPPlus/RELEASE_NOTES.md](freecad/MCPPlus/RELEASE_NOTES.md).
 
-## Component Release Notes
-
-| Component              | Release Notes                                                        | Description                                           |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
-| **Robust MCP Server**  | [RELEASE_NOTES.md](src/freecad_mcp/RELEASE_NOTES.md)                 | MCP server for AI assistant integration (PyPI/Docker) |
-| **Robust MCP Bridge**  | [RELEASE_NOTES.md](freecad/RobustMCPBridge/RELEASE_NOTES.md)         | FreeCAD workbench addon                               |
-
-## Versioning Scheme
-
-Each component follows [Semantic Versioning](https://semver.org/) independently:
-
-- **Robust MCP Server**: Released via git tags `robust-mcp-server-vX.Y.Z`
-- **Robust MCP Bridge**: Released via git tags `robust-mcp-workbench-vX.Y.Z`
-
-## Latest Versions
-
-To see the current latest versions of each component:
-
-```bash
-just release::latest-versions
-```
-
-## Full Documentation
-
-For detailed release process and contribution guidelines, see:
-
-- [Release Process](https://spkane.github.io/freecad-robust-mcp-and-more/development/releasing/)
-- [Contributing Guide](https://spkane.github.io/freecad-robust-mcp-and-more/development/contributing/)
+Notes from before MCP+ (0.6.2 and older) are in that file and in
+[src/freecad_mcp/RELEASE_NOTES.md](src/freecad_mcp/RELEASE_NOTES.md).

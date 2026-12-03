@@ -1209,11 +1209,7 @@ class FreecadMCPPlugin:
     @staticmethod
     def _origin_allowed(origin: str | None) -> bool:
         """False for a web page from another site, reaching the bridge through a browser."""
-        return not (
-            origin
-            and origin != "null"
-            and urlparse(origin).hostname not in LOOPBACK_HOSTS
-        )
+        return not (origin and urlparse(origin).hostname not in LOOPBACK_HOSTS)
 
     def _expected_token(self) -> str:
         """The token requests are signed with."""
@@ -1864,12 +1860,12 @@ else:
                 ) as f:
                     temp_path = f.name
 
-                view.saveImage(temp_path, {width}, {height}, "Current")
-
-                with open(temp_path, "rb") as f:
-                    image_data = base64.b64encode(f.read()).decode("utf-8")
-
-                os.unlink(temp_path)
+                try:
+                    view.saveImage(temp_path, {width}, {height}, "Current")
+                    with open(temp_path, "rb") as f:
+                        image_data = base64.b64encode(f.read()).decode("utf-8")
+                finally:
+                    os.unlink(temp_path)
 
                 _result_ = {{
                     "success": True,

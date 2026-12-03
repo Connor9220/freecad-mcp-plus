@@ -5,7 +5,7 @@
 """Shared utilities for the FreeCAD MCP+.
 
 This module provides common functionality used by both blocking_bridge.py,
-startup_bridge.py, and Init.py to avoid code duplication.
+startup_bridge.py, and init_gui.py to avoid code duplication.
 """
 
 from __future__ import annotations
@@ -196,7 +196,7 @@ def register_mcp_plugin(
 ) -> None:
     """Register an MCP plugin with the workbench commands module.
 
-    This centralizes plugin registration so both Init.py auto-start and
+    This centralizes plugin registration so both the workbench auto-start and
     startup_bridge.py use the same logic. Registration allows the workbench
     to detect if a bridge is already running.
 
@@ -227,7 +227,7 @@ def get_running_plugin() -> FreecadMCPPlugin | None:
     """Check if an MCP bridge plugin is already running.
 
     This function checks if the workbench commands module has an active
-    plugin instance (typically started via auto-start in Init.py).
+    plugin instance (typically started by the workbench's auto-start).
 
     Returns:
         The running FreecadMCPPlugin instance if one exists and is running,

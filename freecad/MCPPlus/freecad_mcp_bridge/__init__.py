@@ -10,13 +10,13 @@ It is bundled with the workbench addon for self-contained installation.
 
 from typing import Any
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __all__ = ["FreecadMCPPlugin", "__version__"]
 
 
 def __getattr__(name: str) -> Any:
     # Load the server only when asked for: it imports FreeCADGui, and this package is
-    # imported while Init.py files run, before FreeCAD's GUI exists
+    # imported while add-ons initialize, before FreeCAD's GUI exists
     if name == "FreecadMCPPlugin":
         from .server import FreecadMCPPlugin
 

@@ -39,7 +39,7 @@ DEFAULT_SOCKET_PORT = 9876
 def get_param() -> Any:
     """Get the parameter group for our preferences."""
     # FreeCAD only: importing the bridge package here would load FreeCADGui while
-    # Init.py files run, before FreeCAD's GUI exists
+    # add-ons initialize, before FreeCAD's GUI exists
     import FreeCAD
 
     return FreeCAD.ParamGet(PARAM_PATH)

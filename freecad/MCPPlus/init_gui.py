@@ -120,7 +120,7 @@ class MCPPlusWorkbench(FreeCADGui.Workbench):
             FreeCAD.Console.PrintWarning(f"Could not auto-start MCP+ Bridge: {e}\n")
 
         # Sync status bar widget with current bridge state
-        # (bridge may have been started by Init.py before workbench was selected)
+        # (the bridge may have auto-started before the workbench was selected)
         try:
             from .Qt.status_widget import sync_status_with_bridge
 
@@ -151,7 +151,7 @@ class MCPPlusWorkbench(FreeCADGui.Workbench):
 FreeCADGui.addWorkbench(MCPPlusWorkbench())
 
 # Schedule status bar sync after a short delay to allow GUI to finish initializing
-# This runs on the main thread (InitGui.py is executed on main thread)
+# This runs on the main thread (init_gui.py is executed on the main thread)
 try:
     from PySide import QtCore
 
@@ -175,9 +175,8 @@ try:
     FreeCAD.Console.PrintLog("MCP+: Status bar sync scheduled from InitGui (2s)\n")
 
     # Auto-start the MCP bridge if configured in preferences
-    # This runs at FreeCAD GUI startup (InitGui.py module-level code)
-    # Note: Init.py does NOT run at startup for workbench addons, so auto-start
-    # must be triggered from here instead.
+    # This runs at FreeCAD GUI startup (init_gui.py module-level code)
+    # Importing the add-on package starts nothing, so auto-start is triggered from here
     #
     # We use a deferred QTimer callback that rechecks FreeCAD.GuiUp.
     # This waits for the GUI to be ready without relying solely on a fixed delay.
@@ -276,7 +275,7 @@ try:
         FreeCAD.Console.PrintLog("MCP+: Auto-start skipped (FREECAD_MCP_TESTING set)\n")
     elif get_auto_start():
         # Schedule auto-start after a delay to ensure GUI is fully ready.
-        # InitGui.py module-level code runs early in FreeCAD startup, so we
+        # init_gui.py module-level code runs early in FreeCAD startup, so we
         # need to defer the bridge start to avoid race conditions.
         # Note: We use a simple QTimer.singleShot() here because GuiWaiter
         # has timing issues when used from module-level code during startup.

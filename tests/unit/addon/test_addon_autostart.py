@@ -1,7 +1,7 @@
 """Tests for the FreeCAD Robust MCP workbench auto-start logic.
 
-These tests verify that the auto-start logic in __init__.py is correctly
-implemented with proper diagnostic logging and all code paths covered.
+These tests verify that auto-start runs from init_gui.py with proper diagnostic
+logging, and that importing the package starts nothing.
 
 This test suite was added after discovering a bug where auto-start wasn't
 working because the code flow wasn't properly logging which path was taken,
@@ -67,155 +67,15 @@ class TestAutoStartPreferences:
         pytest.fail("get_auto_start function not found in preferences.py")
 
 
-class TestAutoStartInitLogic:
-    """Tests for auto-start logic in __init__.py."""
+class TestPackageImportStartsNothing:
+    """Importing freecad.MCPPlus must not start the bridge, threads or timers (Addon Index)."""
 
-    @pytest.fixture
-    def init_code(self) -> str:
-        """Load __init__.py content."""
-        return (ADDON_DIR / "__init__.py").read_text()
-
-    def test_imports_get_auto_start(self, init_code: str) -> None:
-        """__init__.py should import get_auto_start from preferences."""
-        assert "from .preferences import get_auto_start" in init_code
-
-    def test_checks_auto_start_preference(self, init_code: str) -> None:
-        """__init__.py should check the auto_start preference value."""
-        # Should call get_auto_start() and store/check the result
-        assert "get_auto_start()" in init_code
-
-    def test_logs_auto_start_preference_value(self, init_code: str) -> None:
-        """__init__.py should log whether auto-start is enabled.
-
-        This diagnostic logging helps debug auto-start issues by showing
-        what value was read from preferences.
-        """
-        # Should log the actual preference value
-        assert "Auto-start preference" in init_code
-
-    def test_logs_gui_state(self, init_code: str) -> None:
-        """__init__.py should log GuiUp, QtCore, and QApp availability.
-
-        This diagnostic logging helps debug which code path is taken.
-        """
-        assert "GuiUp=" in init_code
-        assert "QtCore=" in init_code
-        assert "QApp=" in init_code
-
-    def test_handles_gui_already_up_path(self, init_code: str) -> None:
-        """__init__.py should handle the case when GUI is already up."""
-        # Should check FreeCAD.GuiUp and log accordingly
-        assert "GUI already up" in init_code
-
-    def test_handles_gui_not_ready_path(self, init_code: str) -> None:
-        """__init__.py should handle the case when GUI is not yet ready."""
-        # Should use GuiWaiter when GUI is not ready but Qt is available
-        assert "GUI not ready" in init_code
-        assert "GuiWaiter" in init_code
-
-    def test_handles_headless_path(self, init_code: str) -> None:
-        """__init__.py should handle true headless mode (QCoreApplication only)."""
-        # Should detect and handle true headless mode
-        assert "True headless mode" in init_code or "headless" in init_code.lower()
-        # Should check QCoreApplication to detect true headless
-        assert "QCoreApplication" in init_code
-        # Should use isinstance to distinguish QCoreApplication from QApplication
-        assert "isinstance" in init_code
-
-    def test_imports_gui_waiter(self, init_code: str) -> None:
-        """__init__.py should import GuiWaiter for waiting on GUI."""
-        assert "from .freecad_mcp_bridge.bridge_utils import GuiWaiter" in init_code
-
-    def test_uses_single_shot_timer_for_gui_up(self, init_code: str) -> None:
-        """When GUI is up, should use single-shot timer for deferred start."""
-        assert "setSingleShot(True)" in init_code
-
-    def test_exception_handling_with_traceback(self, init_code: str) -> None:
-        """Auto-start setup should catch exceptions and log traceback.
-
-        Without traceback logging, failures are silent and hard to debug.
-        """
-        assert "except Exception" in init_code
-        # Should log the traceback, not just the exception message
-        assert "traceback" in init_code.lower()
-
-    @pytest.mark.parametrize(
-        "var_name",
-        ["_auto_start_timer", "_gui_waiter"],
-        ids=["timer_reference", "gui_waiter_reference"],
-    )
-    def test_global_references_prevent_gc(self, init_code: str, var_name: str) -> None:
-        """Global references should be stored at module level to prevent GC.
-
-        Both _auto_start_timer and _gui_waiter must be defined at module level
-        (not indented) to prevent garbage collection of Qt timers and callbacks.
-        """
-        assert var_name in init_code, f"{var_name} should be present in __init__.py"
-        # Verify module-level definition (line starts with var name, not indented)
-        lines = init_code.split("\n")
-        for line in lines:
-            if line.startswith(var_name):
-                # Found module-level definition (not indented)
-                return
-        pytest.fail(f"{var_name} should be defined at module level (not indented)")
-
-
-class TestAutoStartBridgeFunction:
-    """Tests for the _auto_start_bridge function."""
-
-    @pytest.fixture
-    def init_code(self) -> str:
-        """Load __init__.py content."""
-        return (ADDON_DIR / "__init__.py").read_text()
-
-    def test_auto_start_bridge_function_exists(self, init_code: str) -> None:
-        """_auto_start_bridge function should exist."""
-        assert "def _auto_start_bridge" in init_code
-
-    def test_auto_start_bridge_checks_preference_again(self, init_code: str) -> None:
-        """_auto_start_bridge should re-check preference before starting.
-
-        This handles the case where preference changed between __init__.py load
-        and the deferred timer firing.
-        """
-        # Parse the function body
-        tree = ast.parse(init_code)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef) and node.name == "_auto_start_bridge":
-                # Convert function body back to source for analysis
-                func_code = ast.unparse(node)
-                assert "get_auto_start" in func_code
-                return
-        pytest.fail("_auto_start_bridge function not found")
-
-    def test_auto_start_bridge_checks_if_already_running(self, init_code: str) -> None:
-        """_auto_start_bridge should check if bridge is already running."""
-        # Should check _mcp_plugin.is_running or similar
-        assert "is_running" in init_code
-
-    def test_auto_start_bridge_logs_start_message(self, init_code: str) -> None:
-        """_auto_start_bridge should log when auto-starting."""
-        assert "Auto-starting MCP+ Bridge" in init_code
-
-    def test_auto_start_bridge_creates_plugin(self, init_code: str) -> None:
-        """_auto_start_bridge should create a FreecadMCPPlugin instance."""
-        assert "FreecadMCPPlugin" in init_code
-
-    def test_auto_start_bridge_registers_plugin(self, init_code: str) -> None:
-        """_auto_start_bridge should register plugin with commands module."""
-        assert "register_mcp_plugin" in init_code
-
-    def test_auto_start_bridge_handles_exceptions(self, init_code: str) -> None:
-        """_auto_start_bridge should catch and log exceptions."""
-        # Parse the function and check for try/except
-        tree = ast.parse(init_code)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef) and node.name == "_auto_start_bridge":
-                # Check if function has try/except
-                for child in ast.walk(node):
-                    if isinstance(child, ast.Try):
-                        return  # Found try/except
-        pytest.fail("_auto_start_bridge should have try/except for error handling")
+    def test_init_is_only_a_docstring(self) -> None:
+        """__init__.py holds a docstring and nothing that runs."""
+        tree = ast.parse((ADDON_DIR / "__init__.py").read_text())
+        assert len(tree.body) == 1
+        assert isinstance(tree.body[0], ast.Expr)
+        assert isinstance(tree.body[0].value, ast.Constant)
 
 
 class TestGuiWaiterUsage:
@@ -279,9 +139,8 @@ class TestGuiWaiterUsage:
 class TestInitGuiAutoStart:
     """Tests for auto-start logic in init_gui.py.
 
-    init_gui.py is the primary entry point for auto-start at FreeCAD GUI startup.
-    __init__.py does NOT run at startup for workbench addons, so init_gui.py must
-    handle auto-start using QTimer.singleShot() to defer the bridge start.
+    init_gui.py is the entry point for auto-start at FreeCAD GUI startup (importing the
+    package starts nothing). It defers the bridge start with QTimer.singleShot().
     """
 
     @pytest.fixture
@@ -361,65 +220,3 @@ class TestInitGuiAutoStart:
     def test_logs_auto_start_disabled(self, initgui_code: str) -> None:
         """init_gui.py should log when auto-start is disabled."""
         assert "Auto-start disabled" in initgui_code
-
-
-class TestAutoStartCodePaths:
-    """Tests to verify all auto-start code paths are properly handled."""
-
-    @pytest.fixture
-    def init_code(self) -> str:
-        """Load __init__.py content."""
-        return (ADDON_DIR / "__init__.py").read_text()
-
-    def test_four_startup_scenarios_documented(self, init_code: str) -> None:
-        """__init__.py should document the four startup scenarios.
-
-        1. GUI already up - use timer for deferred start
-        2. True headless (QCoreApplication only) - start directly with background thread
-        3. GUI not ready but Qt available - use GuiWaiter
-        4. No Qt available - start directly (unusual state)
-        """
-        # Check for documentation of scenarios
-        assert "GuiUp is True" in init_code or "GUI is already up" in init_code
-        assert "QCoreApplication" in init_code  # True headless detection
-        assert "GUI not ready" in init_code
-        assert "No Qt available" in init_code or "headless" in init_code.lower()
-
-    def test_all_paths_have_logging(self, init_code: str) -> None:
-        """Each code path should have diagnostic logging."""
-        # Count distinct log messages for different paths
-        log_patterns = [
-            "GUI already up",
-            "True headless mode",
-            "GUI not ready",
-            "No Qt available",
-        ]
-        found = sum(1 for pattern in log_patterns if pattern in init_code)
-        assert found >= 4, f"Expected 4 code paths with logging, found {found}"
-
-    def test_pyside_fallback_from_2_to_6(self, init_code: str) -> None:
-        """Should try PySide2 first, then fall back to PySide6."""
-        # Check for both imports
-        assert "PySide2" in init_code
-        assert "PySide6" in init_code
-        # PySide2 should be tried first (common pattern)
-        pyside2_pos = init_code.find("PySide2")
-        pyside6_pos = init_code.find("PySide6")
-        assert pyside2_pos < pyside6_pos, "Should try PySide2 before PySide6"
-
-    def test_true_headless_detection_via_isinstance(self, init_code: str) -> None:
-        """Should use isinstance to detect true headless mode.
-
-        True headless mode is when QCoreApplication exists but is NOT a
-        QApplication. This happens with freecadcmd (headless FreeCAD).
-
-        In GUI mode during early startup, there may be no application yet,
-        or a QApplication that's being initialized. We need to wait for
-        FreeCAD.GuiUp in those cases.
-        """
-        # Should check QCoreApplication.instance()
-        assert "QCoreApplication.instance()" in init_code
-        # Should use isinstance to check if it's a QApplication
-        assert "isinstance" in init_code
-        # Should have a variable tracking true headless state
-        assert "_is_true_headless" in init_code

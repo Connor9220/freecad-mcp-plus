@@ -31,6 +31,7 @@ For full functionality, run with the freecad GUI executable.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -61,16 +62,22 @@ except ImportError:
     sys.exit(1)
 
 # Import through the installed add-on (freecad.MCPPlus) so this script sees the bridge its
-# workbench may have started; from a plain checkout, load the package next to this script
-try:
-    from freecad.MCPPlus.freecad_mcp_bridge.bridge_utils import get_running_plugin
-    from freecad.MCPPlus.freecad_mcp_bridge.server import FreecadMCPPlugin
-except ImportError:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from freecad_mcp_bridge.bridge_utils import get_running_plugin
-    from freecad_mcp_bridge.server import FreecadMCPPlugin
+# workbench may have started. Run from a plain checkout, register the add-on folder next to
+# this script as freecad.MCPPlus by its file path (sys.path stays untouched).
+if importlib.util.find_spec("freecad.MCPPlus") is None:
+    _addon_dir = Path(__file__).resolve().parents[1]
+    _spec = importlib.util.spec_from_file_location(
+        "freecad.MCPPlus",
+        _addon_dir / "__init__.py",
+        submodule_search_locations=[str(_addon_dir)],
+    )
+    sys.modules["freecad.MCPPlus"] = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(sys.modules["freecad.MCPPlus"])
 
-# Check if bridge is already running (from auto-start in Init.py)
+from freecad.MCPPlus.freecad_mcp_bridge.bridge_utils import get_running_plugin
+from freecad.MCPPlus.freecad_mcp_bridge.server import FreecadMCPPlugin
+
+# Check if bridge is already running (from the workbench's auto-start)
 plugin = get_running_plugin()
 
 if plugin is None:

@@ -122,7 +122,7 @@ class MCPStatusWidget:
 
             # Style it to stand out slightly
             self._widget.setStyleSheet(
-                "QLabel { padding: 2px 6px; border-radius: 3px; font-size: 11px; }"
+                "QLabel { padding: 2px 6px; border-radius: 3px; }"
             )
 
             # Add as a permanent widget (won't be hidden by temporary messages)
@@ -184,7 +184,6 @@ class MCPStatusWidget:
             "color: white; "
             "padding: 2px 6px; "
             "border-radius: 3px; "
-            "font-size: 11px; "
             "}"
         )
         self._widget.setToolTip(
@@ -210,7 +209,6 @@ class MCPStatusWidget:
             "color: white; "
             "padding: 2px 6px; "
             "border-radius: 3px; "
-            "font-size: 11px; "
             "}"
         )
         self._widget.setToolTip("MCP+ Bridge is not running")
@@ -231,7 +229,6 @@ class MCPStatusWidget:
             "color: white; "
             "padding: 2px 6px; "
             "border-radius: 3px; "
-            "font-size: 11px; "
             "}"
         )
         self._widget.setToolTip("MCP+ Bridge is starting...")
@@ -256,7 +253,6 @@ class MCPStatusWidget:
             "color: white; "
             "padding: 2px 6px; "
             "border-radius: 3px; "
-            "font-size: 11px; "
             "}"
         )
         self._widget.setToolTip(f"MCP+ Bridge Error: {message}")

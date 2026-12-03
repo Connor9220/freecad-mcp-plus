@@ -24,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import os
 import sys
 import traceback
@@ -44,22 +45,24 @@ except ImportError:
     sys.exit(1)
 
 # Import through the installed add-on (freecad.MCPPlus) so this script sees the bridge its
-# workbench may have started; from a plain checkout, load the package next to this script
-try:
-    from freecad.MCPPlus.freecad_mcp_bridge.bridge_utils import (
-        GuiWaiter,
-        get_running_plugin,
-        register_mcp_plugin,
+# workbench may have started. Run from a plain checkout, register the add-on folder next to
+# this script as freecad.MCPPlus by its file path (sys.path stays untouched).
+if importlib.util.find_spec("freecad.MCPPlus") is None:
+    _addon_dir = Path(__file__).resolve().parents[1]
+    _spec = importlib.util.spec_from_file_location(
+        "freecad.MCPPlus",
+        _addon_dir / "__init__.py",
+        submodule_search_locations=[str(_addon_dir)],
     )
-    from freecad.MCPPlus.freecad_mcp_bridge.server import FreecadMCPPlugin
-except ImportError:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from freecad_mcp_bridge.bridge_utils import (
-        GuiWaiter,
-        get_running_plugin,
-        register_mcp_plugin,
-    )
-    from freecad_mcp_bridge.server import FreecadMCPPlugin
+    sys.modules["freecad.MCPPlus"] = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(sys.modules["freecad.MCPPlus"])
+
+from freecad.MCPPlus.freecad_mcp_bridge.bridge_utils import (
+    GuiWaiter,
+    get_running_plugin,
+    register_mcp_plugin,
+)
+from freecad.MCPPlus.freecad_mcp_bridge.server import FreecadMCPPlugin
 
 # Global reference to GuiWaiter to prevent garbage collection
 _gui_waiter: Any | None = None
@@ -100,7 +103,7 @@ def _start_bridge() -> None:
             _gui_waiter = GuiWaiter(callback=_start_bridge)
             _gui_waiter.start()
     """
-    # Check if bridge is already running (from auto-start in Init.py)
+    # Check if bridge is already running (from the workbench's auto-start)
     if get_running_plugin() is not None:
         FreeCAD.Console.PrintMessage(
             "MCP+ Bridge already running (started by workbench auto-start)\n"
@@ -126,7 +129,7 @@ def _start_bridge() -> None:
         )
         plugin.start()
 
-        # Register plugin with commands module so Init.py auto-start can see it
+        # Register plugin with commands module so the workbench's auto-start can see it
         # This prevents both scripts from trying to start separate bridges
         register_mcp_plugin(plugin, xmlrpc_port, socket_port)
 
