@@ -21,6 +21,17 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from PySide import QtWidgets
 
+# Theme colors only (Qt palette roles), so the label follows light, dark and custom themes.
+_IDLE_STYLE = "QLabel { padding: 2px 6px; }"
+_RUNNING_STYLE = (
+    "QLabel { background-color: palette(highlight); color: palette(highlighted-text);"
+    " padding: 2px 6px; border-radius: 3px; }"
+)
+_ERROR_STYLE = (
+    "QLabel { font-weight: bold; border: 1px solid palette(text);"
+    " padding: 2px 6px; border-radius: 3px; }"
+)
+
 # Global reference to the status widget (protected by _status_widget_lock)
 _status_widget: MCPStatusWidget | None = None
 _status_widget_lock = threading.Lock()
@@ -120,11 +131,6 @@ class MCPStatusWidget:
             self._widget.setObjectName("mcp_bridge_status_widget")
             self._widget.setToolTip("MCP+ Bridge Status")
 
-            # Style it to stand out slightly
-            self._widget.setStyleSheet(
-                "QLabel { padding: 2px 6px; border-radius: 3px; }"
-            )
-
             # Add as a permanent widget (won't be hidden by temporary messages)
             status_bar.addPermanentWidget(self._widget)
 
@@ -178,14 +184,7 @@ class MCPStatusWidget:
             return
 
         self._widget.setText(f"MCP: Running ({xmlrpc_port}/{socket_port})")
-        self._widget.setStyleSheet(
-            "QLabel { "
-            "background-color: #2e7d32; "
-            "color: white; "
-            "padding: 2px 6px; "
-            "border-radius: 3px; "
-            "}"
-        )
+        self._widget.setStyleSheet(_RUNNING_STYLE)
         self._widget.setToolTip(
             f"MCP+ Bridge is running\n"
             f"XML-RPC: localhost:{xmlrpc_port}\n"
@@ -203,14 +202,7 @@ class MCPStatusWidget:
             return
 
         self._widget.setText("MCP: Stopped")
-        self._widget.setStyleSheet(
-            "QLabel { "
-            "background-color: #757575; "
-            "color: white; "
-            "padding: 2px 6px; "
-            "border-radius: 3px; "
-            "}"
-        )
+        self._widget.setStyleSheet(_IDLE_STYLE)
         self._widget.setToolTip("MCP+ Bridge is not running")
 
     def set_starting(self) -> None:
@@ -223,14 +215,7 @@ class MCPStatusWidget:
             return
 
         self._widget.setText("MCP: Starting...")
-        self._widget.setStyleSheet(
-            "QLabel { "
-            "background-color: #f57c00; "
-            "color: white; "
-            "padding: 2px 6px; "
-            "border-radius: 3px; "
-            "}"
-        )
+        self._widget.setStyleSheet(_IDLE_STYLE)
         self._widget.setToolTip("MCP+ Bridge is starting...")
 
     def set_error(self, message: str) -> None:
@@ -247,14 +232,7 @@ class MCPStatusWidget:
             return
 
         self._widget.setText("MCP: Error")
-        self._widget.setStyleSheet(
-            "QLabel { "
-            "background-color: #c62828; "
-            "color: white; "
-            "padding: 2px 6px; "
-            "border-radius: 3px; "
-            "}"
-        )
+        self._widget.setStyleSheet(_ERROR_STYLE)
         self._widget.setToolTip(f"MCP+ Bridge Error: {message}")
 
 

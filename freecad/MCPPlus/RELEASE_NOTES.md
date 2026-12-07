@@ -1,5 +1,14 @@
 # MCP+ Release Notes
 
+## Version 0.7.2 (2026-12-07)
+
+### Changed
+
+- **MCP+ Bridge Preferences...** opens the MCP+ page in Edit > Preferences instead of its own
+  dialog.
+- The status bar indicator uses the theme's colors.
+- `package.xml` lists CAM and Draft as optional dependencies.
+
 ## Version 0.7.1 (2026-12-02)
 
 ### Added

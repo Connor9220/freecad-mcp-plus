@@ -31,6 +31,14 @@ unmatched ones rejected after 3 s and logged; rules `message_box`, `input_int`),
 only, imported on demand), `xkeys_external.py` (XTest typing from outside FreeCAD),
 `mcp` (JSON-safe entry points the MCP tools call).
 
+GuiDriver calls `QApplication.processEvents()` after each step (set a field, click, pick a tab or
+row), so the panel's signals and refreshes run before the next step reads it, as they would for a
+user. This is deliberate and an accepted risk: pumping events lets other queued work run in the
+middle of a step, and a dialog that closes there leaves dead widgets (see Gotchas below). Only the
+GUI-driving tools pump events: GuiDriver's `gui_*` and `cam_gui_*` tools, plus `gui_health`,
+`gui_reset` and `cam_record_demo` (`src/freecad_mcp/cam/fc_gui.py`, `fc_demo.py`). The modeling,
+document and CAM tools do not.
+
 CAM modules (`guidriver.cam`): `modal` (CAM dialog rules, plus the generic ones
 re-exported), `taskpanel` (`CamPanel.add_base`), `inspect` (summary/check/post/snapshot),
 `mcp`, `recipes/class_tray.py` (full GUI rebuild of the CAM 101 Lesson 3 tray; regression

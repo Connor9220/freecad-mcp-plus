@@ -133,8 +133,8 @@ When a GUI-only feature is requested in headless mode, the Robust MCP Server ret
 
 The workbench has its own preferences that control how the bridge runs inside FreeCAD. Access them via:
 
-- **Edit → Preferences → Robust MCP Bridge** (in FreeCAD's main Preferences dialog)
-- **Robust MCP Bridge → MCP Bridge Preferences...** (from the workbench menu)
+- **Edit → Preferences → MCP+** (in FreeCAD's main Preferences dialog)
+- **MCP+ → MCP+ Bridge Preferences...** (from the workbench menu, opens the same page)
 
 | Setting               | Description                                  | Default  |
 | --------------------- | -------------------------------------------- | -------- |
