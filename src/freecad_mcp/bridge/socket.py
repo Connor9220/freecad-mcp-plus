@@ -17,6 +17,7 @@ Based on learnings from competitive analysis:
 import asyncio
 import contextlib
 import json
+import socket
 import time
 import uuid
 from typing import Any
@@ -66,6 +67,10 @@ class JsonRpcError(Exception):
         self.data = data
 
 
+class _NotDelivered(ConnectionError):
+    """The connection broke while the request was being sent, before FreeCAD read it."""
+
+
 class SocketBridge(FreecadBridge):
     """Bridge that communicates with FreeCAD via JSON-RPC over sockets.
 
@@ -104,6 +109,7 @@ class SocketBridge(FreecadBridge):
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._connected = False
+        self._ever_connected = False
         self._lock = asyncio.Lock()
 
     async def connect(self) -> None:
@@ -112,9 +118,25 @@ class SocketBridge(FreecadBridge):
         Raises:
             ConnectionError: If connection cannot be established.
         """
+        async with self._lock:
+            # Calls that found the bridge disconnected all come here; the first one
+            # connects and the rest use its connection
+            if self._alive():
+                return
+            await self._open()
+            try:
+                await self._exchange("ping", None, None)
+            except (ConnectionError, JsonRpcError) as e:
+                self._drop_connection()
+                msg = f"Failed to connect to {self._host}:{self._port}: {e}"
+                raise ConnectionError(msg) from e
+
+    async def _open(self) -> None:
+        """Replace the connection with a new one, pinged by the caller. Hold self._lock."""
+        self._drop_connection()
         try:
             tls = tls_context_for(self._host, required_token(self._auth_token))
-            self._reader, self._writer = await asyncio.wait_for(
+            reader, writer = await asyncio.wait_for(
                 asyncio.open_connection(
                     self._host,
                     self._port,
@@ -123,19 +145,53 @@ class SocketBridge(FreecadBridge):
                 ),
                 timeout=self._timeout,
             )
-            if tls is not None and self._writer is not None:
-                require_psk_handshake(self._writer.get_extra_info("ssl_object"))
-            self._connected = True
-
-            # Verify connection with a ping
-            await self.ping()
+            self._reader, self._writer = reader, writer
+            if tls is not None:
+                require_psk_handshake(writer.get_extra_info("ssl_object"))
         except TimeoutError as e:
+            self._drop_connection()
             msg = f"Connection to {self._host}:{self._port} timed out"
             raise ConnectionError(msg) from e
         except Exception as e:
-            self._connected = False
+            self._drop_connection()
             msg = f"Failed to connect to {self._host}:{self._port}: {e}"
             raise ConnectionError(msg) from e
+        self._connected = True
+        self._ever_connected = True
+
+    def _alive(self) -> bool:
+        """Whether the connection is open at both ends, with nothing left unread on it."""
+        return (
+            self._reader is not None
+            and self._writer is not None
+            and not self._writer.is_closing()
+            and not self._reader.at_eof()
+            and not self._peer_gone()
+        )
+
+    def _peer_gone(self) -> bool:
+        """Whether FreeCAD closed its end (or left bytes no request asked for).
+
+        Looks at the socket itself: the stream only learns of a close the next time the
+        event loop reads, which can be after this call sends its request.
+        """
+        ts = self._writer.get_extra_info("socket") if self._writer is not None else None
+        if ts is None:
+            return False
+        try:
+            sock = socket.socket(fileno=ts.fileno())
+        except OSError:
+            return False  # can't look: go by what the stream knows
+        try:
+            sock.recv(1, socket.MSG_PEEK)
+        except BlockingIOError:
+            return False  # open, nothing waiting
+        except OSError:
+            return True
+        else:
+            return True  # closed (b"") or a stale answer waiting
+        finally:
+            sock.detach()
 
     async def disconnect(self) -> None:
         """Close connection to FreeCAD socket server."""
@@ -179,80 +235,100 @@ class SocketBridge(FreecadBridge):
             ConnectionError: If not connected.
             JsonRpcError: If server returns an error.
         """
-        if self._writer is None or self._reader is None:
+        async with self._lock:
+            if not self._alive():
+                # FreeCAD restarted or the connection was dropped: connect again, if it
+                # was ever connected (get_bridge makes the first connection)
+                if not (self._auto_reconnect and self._ever_connected):
+                    self._drop_connection()
+                    msg = "Not connected to socket server"
+                    raise ConnectionError(msg)
+                await self._open()
+            try:
+                return await self._exchange(method, params, wait_s)
+            except _NotDelivered:
+                # The request never left: sending it on a new connection can't run it twice
+                if not self._auto_reconnect:
+                    raise
+                await self._open()
+                return await self._exchange(method, params, wait_s)
+
+    async def _exchange(
+        self, method: str, params: dict[str, Any] | None, wait_s: float | None
+    ) -> Any:
+        """Send one request on the open connection and read its answer. Hold self._lock."""
+        if self._reader is None or self._writer is None:
             msg = "Not connected to socket server"
             raise ConnectionError(msg)
-
-        # Build JSON-RPC request
         request_id = str(uuid.uuid4())
         core = {"id": request_id, "method": method, "params": params or {}}
         token = required_token(self._auth_token)
         auth = sign_request(token, canonical(core))
         request = {"jsonrpc": "2.0", **core, "auth": auth}
 
-        async with self._lock:
-            # One connection carries every request in turn. A request given up on
-            # (timeout, cancel, lost connection) may still get its answer later, which the
-            # next request would read as its own: drop the connection instead, and the
-            # next call connects again.
-            answered = False
+        # One connection carries every request in turn. A request given up on
+        # (timeout, cancel, lost connection) may still get its answer later, which the
+        # next request would read as its own: drop the connection instead, and the
+        # next call connects again.
+        answered = False
+        try:
             try:
-                # Send request
-                request_data = json.dumps(request).encode("utf-8") + b"\n"
-                self._writer.write(request_data)
+                self._writer.write(json.dumps(request).encode("utf-8") + b"\n")
                 await self._writer.drain()
+            except (ConnectionResetError, BrokenPipeError) as e:
+                raise _NotDelivered(f"Connection lost: {e}") from e
 
-                # Read response
-                response_data = await asyncio.wait_for(
-                    self._reader.readline(),
-                    timeout=self._timeout if wait_s is None else wait_s,
+            response_data = await asyncio.wait_for(
+                self._reader.readline(),
+                timeout=self._timeout if wait_s is None else wait_s,
+            )
+            if not response_data:
+                msg = "Connection closed by server"
+                raise ConnectionError(msg)
+
+            response = json.loads(response_data.decode("utf-8"))
+            sig = response.pop("sig", None)
+            # An unsigned error is only a refusal; anything else must be signed
+            must_be_signed = sig is not None or "error" not in response
+            # Only a refusal of a request the bridge couldn't read comes without its id
+            response_id = response.get("id")
+            if response_id != request_id and (
+                must_be_signed or response_id is not None
+            ):
+                msg = "FreeCAD answered a different request"
+                raise ConnectionError(msg)
+            answered = True
+            if must_be_signed and not response_ok(
+                token, auth["nonce"], canonical(response), sig
+            ):
+                msg = (
+                    "FreeCAD's answer isn't signed with the MCP+ token "
+                    "(wrong token, or not MCP+)"
+                )
+                raise ConnectionError(msg)
+
+            if "error" in response:
+                error = response["error"]
+                raise JsonRpcError(
+                    code=error.get("code", -1),
+                    message=error.get("message", "Unknown error"),
+                    data=error.get("data"),
                 )
 
-                if not response_data:
-                    msg = "Connection closed by server"
-                    raise ConnectionError(msg)
-                answered = True
+            return response.get("result")
 
-                response = json.loads(response_data.decode("utf-8"))
-                if response.get("id") not in (request_id, None):
-                    answered = False
-                    msg = "FreeCAD answered a different request"
-                    raise ConnectionError(msg)
-                sig = response.pop("sig", None)
-                # An unsigned error is only a refusal; anything else must be signed
-                must_be_signed = sig is not None or "error" not in response
-                if must_be_signed and not response_ok(
-                    token, auth["nonce"], canonical(response), sig
-                ):
-                    msg = (
-                        "FreeCAD's answer isn't signed with the MCP+ token "
-                        "(wrong token, or not MCP+)"
-                    )
-                    raise ConnectionError(msg)
-
-                # Check for error
-                if "error" in response:
-                    error = response["error"]
-                    raise JsonRpcError(
-                        code=error.get("code", -1),
-                        message=error.get("message", "Unknown error"),
-                        data=error.get("data"),
-                    )
-
-                return response.get("result")
-
-            except TimeoutError as e:
-                msg = "Request timed out"
-                raise ConnectionError(msg) from e
-            except json.JSONDecodeError as e:
-                msg = f"Invalid JSON response: {e}"
-                raise ConnectionError(msg) from e
-            except (ConnectionResetError, BrokenPipeError) as e:
-                msg = f"Connection lost: {e}"
-                raise ConnectionError(msg) from e
-            finally:
-                if not answered:
-                    self._drop_connection()
+        except TimeoutError as e:
+            msg = "Request timed out"
+            raise ConnectionError(msg) from e
+        except json.JSONDecodeError as e:
+            msg = f"Invalid JSON response: {e}"
+            raise ConnectionError(msg) from e
+        except (ConnectionResetError, BrokenPipeError) as e:
+            msg = f"Connection lost: {e}"
+            raise ConnectionError(msg) from e
+        finally:
+            if not answered:
+                self._drop_connection()
 
     def _drop_connection(self) -> None:
         """Close the connection now; the next call connects again (see get_bridge)."""

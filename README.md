@@ -1,6 +1,6 @@
-<img src="Resources/Icons/Logo.svg" alt="MCP+ robot" width="96" align="right">
-
 # MCP+
+
+<img src="https://raw.githubusercontent.com/Connor9220/freecad-mcp-plus/main/Resources/Icons/Logo.svg" alt="MCP+ robot" width="96" align="right">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -8,8 +8,7 @@ MCP+ lets AI assistants (Claude Code and other [MCP](https://modelcontextprotoco
 your live [FreeCAD](https://www.freecad.org/) session: build and inspect models, run Python, drive the
 GUI the way a user would, and review CAM jobs. It works with FreeCAD 1.1 and newer development builds.
 
-MCP+ is built on [spkane's MCP+ server](https://github.com/spkane/freecad-addon-robust-mcp-server)
-and adds:
+MCP+ is based on a collection of other MCP servers and add-ons, and adds:
 
 - **CAM tools**: path statistics, geometry finders, test
   fixtures, posting and G-code diffs, gouge and coverage checks, headless test runs, demo recording.
@@ -18,9 +17,9 @@ and adds:
 - **Runs that outlast their timeout keep going**: the answer carries a `job_token`, and
   `get_output_page` reads the rest of the output and the result page by page
   (after [CREATeNG/freecad-mcp-bridge](https://github.com/CREATeNG/freecad-mcp-bridge)).
-- **`bridge_status`**: what FreeCAD is busy with, or which modal dialog is blocking it, answered even
+- **Bridge status** (`bridge_status`): what FreeCAD is busy with, or which modal dialog is blocking it, answered even
   while every other call would wait (after [neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp)).
-- **`execute_python_file`**: run a script with `__file__` set and `__name__ == "__main__"`.
+- **Run a file** (`execute_python_file`): run a script with `__file__` set and `__name__ == "__main__"`.
 - **Safer bridge**: every request must carry a per-user token, and requests from foreign web pages
   are refused (see [Security and your data](#security-and-your-data)).
 - **Fixes**: Addon Manager crash on install, Qt imports through FreeCAD's `PySide` wrapper,
@@ -35,6 +34,45 @@ mouse and keyboard: `cam_record_demo` and GuiDriver's `xmouse` / `xkeys_external
 (XTest) and work only on Linux with X11. The other GuiDriver tools work everywhere.
 
 The rest of this README is adapted from the original server's documentation.
+
+## What's new
+
+### 0.7.4 (2026-12-14)
+
+#### Fixed
+
+- Socket mode (`FREECAD_MODE=socket`): a run longer than 30 s no longer leaves the connection one
+  answer behind, which made every later call fail ("up but not responding") until the bridge was
+  restarted. Runs wait their own time, and a request given up on closes the connection; the next
+  call connects again.
+- Socket mode: the first call after FreeCAD restarts connects again instead of failing. Calls that
+  arrive together share one new connection, and a call waiting behind one that failed gets a
+  "Connection lost" error, not an internal one.
+- Stopping the bridge while a client is connected no longer prints a "Task was destroyed but it is
+  pending" traceback, even when it is stopped twice.
+- **MCP+ Bridge Status** also says whether the bridge is busy and for how long, how many requests
+  wait, and any dialog or approval a run waits on. (A run that keeps FreeCAD busy the whole time
+  holds the menu too; Bridge Status answers once FreeCAD is free again.)
+- Refusing a **Listen on** address that wasn't accepted now says how to accept it without the GUI
+  (the `AcceptedListenAddresses` preference).
+- The Addon Manager shows the README's robot logo, and every feature name in bold.
+
+### 0.7.3 (2026-12-14)
+
+#### Added
+
+- Setting **Listen on** to an address besides localhost shows a warning first; the bridge listens
+  there only once you accept it.
+
+#### Fixed
+
+- The bridge no longer writes to FreeCAD's status bar every five seconds; the status indicator
+  stays.
+- `package.xml` has no `<subdirectory>`, so the add-on's module names stay off `sys.path`.
+- The repository URLs in `package.xml` match the GitHub name's case, so the Addon Manager no
+  longer warns that they differ.
+
+Older versions: [CHANGELOG.md](https://github.com/Connor9220/freecad-mcp-plus/blob/main/CHANGELOG.md).
 
 ## Security and your data
 
@@ -81,7 +119,7 @@ default), so other computers can't reach it. Every request and every answer is s
 - To use FreeCAD from another computer, the simplest way is to run the MCP server there over ssh
   as a stdio server (`ssh <host> freecad-mcp`), which keeps the bridge on localhost. Otherwise set
   **Listen on** to localhost and one of this computer's addresses, such as
-  `localhost, 192.168.0.10` (leave localhost out to use the address only; `0.0.0.0` isn't allowed; FreeCAD warns and asks you to accept each new address before it listens there; the first time
+  `localhost, 192.168.0.10` (leave localhost out to use the address only; `0.0.0.0` isn't allowed; FreeCAD warns and asks you to accept each new address before it listens there (without the GUI, list it in the `AcceptedListenAddresses` parameter under BaseApp/Preferences/Mod/MCPPlus); the first time
   another computer connects, FreeCAD asks whether to let it in, for this session or always) and give the MCP server there the token in `FREECAD_AUTH_TOKEN`. Those connections are encrypted with the token as the key
   (TLS-PSK), which needs Python 3.13 or newer on both sides: FreeCAD's own Python and the MCP
   server's. On an older FreeCAD the bridge stays on localhost; an ssh tunnel to its port works
@@ -104,6 +142,12 @@ repository's **Security** tab) rather than a public issue. See [SECURITY.md](SEC
 <!--TOC-->
 
 - [MCP+](#mcp)
+  - [What's new](#whats-new)
+    - [0.7.4 (2026-12-14)](#074-2026-12-14)
+      - [Fixed](#fixed)
+    - [0.7.3 (2026-12-14)](#073-2026-12-14)
+      - [Added](#added)
+      - [Fixed](#fixed-1)
   - [Security and your data](#security-and-your-data)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)
@@ -237,14 +281,36 @@ add-on folder. For Claude Code, this is `~/.claude.json` (or `claude mcp add`) o
 
 Set these in the `env` block above.
 
-| Variable              | Description                                          | Default     |
-| --------------------- | ---------------------------------------------------- | ----------- |
-| `FREECAD_MODE`        | Connection mode: `xmlrpc`, `socket`, or `embedded`   | `xmlrpc`    |
-| `FREECAD_PATH`        | Path to FreeCAD's lib directory (embedded mode only) | Auto-detect |
-| `FREECAD_SOCKET_HOST` | Socket/XML-RPC server hostname                       | `localhost` |
-| `FREECAD_SOCKET_PORT` | JSON-RPC socket server port                          | `9876`      |
-| `FREECAD_XMLRPC_PORT` | XML-RPC server port                                  | `9875`      |
-| `FREECAD_TIMEOUT_MS`  | Execution timeout in ms                              | `30000`     |
+| Variable                 | Description                                                          | Default                     |
+| ------------------------ | -------------------------------------------------------------------- | --------------------------- |
+| `FREECAD_MODE`           | Connection mode: `xmlrpc`, `socket`, or `embedded`                   | `xmlrpc`                    |
+| `FREECAD_PATH`           | Path to FreeCAD's lib directory (embedded mode only)                 | Auto-detect                 |
+| `FREECAD_SOCKET_HOST`    | Socket/XML-RPC server hostname                                       | `localhost`                 |
+| `FREECAD_SOCKET_PORT`    | JSON-RPC socket server port                                          | `9876`                      |
+| `FREECAD_XMLRPC_PORT`    | XML-RPC server port                                                  | `9875`                      |
+| `FREECAD_TIMEOUT_MS`     | Execution timeout in ms                                              | `30000`                     |
+| `FREECAD_AUTH_TOKEN`     | The bridge's token, for a FreeCAD on another computer                | Read from the token file    |
+| `FREECAD_MCP_TLS`        | `1`: encrypt (TLS-PSK) even to `localhost`, e.g. over a port forward | Off                         |
+| `FREECAD_TRANSPORT`      | How the AI client talks to the server: `stdio` or `http`             | `stdio`                     |
+| `FREECAD_HTTP_PORT`      | Port for `http` transport                                            | `8000`                      |
+| `FREECAD_LOG_LEVEL`      | `DEBUG`, `INFO`, `WARNING` or `ERROR`                                | `INFO`                      |
+| `FREECAD_CAM_POST_DENY`  | Comma-separated post names `cam_post` refuses to run                 | None                        |
+| `FREECAD_CAM_REPO`       | FreeCAD source tree (with a build) the CAM test tools use            | The server's working folder |
+| `FREECAD_MCP_TOKEN_FILE` | Where the token is kept (set the same in FreeCAD's environment)      | User config folder          |
+| `FREECAD_MCP_WORK_DIR`   | Private folder for files written for the AI (same in FreeCAD's)      | User cache folder           |
+
+These are read by FreeCAD itself, from the environment it starts in:
+
+| Variable                 | Description                                         | Default                                         |
+| ------------------------ | --------------------------------------------------- | ----------------------------------------------- |
+| `FREECAD_MCP_BIND_HOST`  | Addresses the bridge listens on, like **Listen on** | **Listen on**, else `localhost`                 |
+| `FREECAD_MCP_AUTH_TOKEN` | The bridge's token, instead of the token file       | The `AuthToken` preference, else the token file |
+
+For development and tests:
+
+| Variable              | Description                                                                           | Default |
+| --------------------- | ------------------------------------------------------------------------------------- | ------- |
+| `FREECAD_MCP_TESTING` | Both: print instance IDs for the test harness; FreeCAD skips auto-starting the bridge | Off     |
 
 #### Connection Modes
 

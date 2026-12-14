@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
 
     <name>MCP+</name>
-    <description>Lets AI assistants (Claude Code and other MCP clients) work in your live FreeCAD session, with CAM tools. Built on spkane's Robust MCP Bridge, with ideas from neka-nat/freecad-mcp and CREATeNG/freecad-mcp-bridge.</description>
+    <description>Lets AI assistants (Claude Code and other MCP clients) work in your live FreeCAD session, with CAM tools. Based on a collection of other MCP servers and add-ons.</description>
     <icon>freecad/MCPPlus/Resources/Icons/MCPPlus.svg</icon>
 
     <version>0.7.4</version>

@@ -6,11 +6,19 @@
 
 - Socket mode (`FREECAD_MODE=socket`): a run longer than 30 s no longer leaves the connection one
   answer behind, which made every later call fail ("up but not responding") until the bridge was
-  restarted. Runs wait their own time, and a request given up on closes the connection.
+  restarted. Runs wait their own time, and a request given up on closes the connection; the next
+  call connects again.
+- Socket mode: the first call after FreeCAD restarts connects again instead of failing. Calls that
+  arrive together share one new connection, and a call waiting behind one that failed gets a
+  "Connection lost" error, not an internal one.
 - Stopping the bridge while a client is connected no longer prints a "Task was destroyed but it is
-  pending" traceback.
+  pending" traceback, even when it is stopped twice.
 - **MCP+ Bridge Status** also says whether the bridge is busy and for how long, how many requests
-  wait, and any dialog or approval it waits on, so a long run doesn't look like a hang.
+  wait, and any dialog or approval a run waits on. (A run that keeps FreeCAD busy the whole time
+  holds the menu too; Bridge Status answers once FreeCAD is free again.)
+- Refusing a **Listen on** address that wasn't accepted now says how to accept it without the GUI
+  (the `AcceptedListenAddresses` preference).
+- The Addon Manager shows the README's robot logo, and every feature name in bold.
 
 ## Version 0.7.3 (2026-12-14)
 

@@ -206,6 +206,9 @@ class FakeBridgeSocket:
         self.writer.write = self._request
         self.writer.drain = mock.AsyncMock()
         self.writer.close = lambda: setattr(self, "closed", True)
+        self.writer.is_closing = lambda: self.closed
+        self.writer.get_extra_info = lambda _name, default=None: default
+        self.reader.at_eof = lambda: False
 
     def _request(self, data):
         from freecad_mcp.bridge import wire
@@ -261,3 +264,88 @@ class TestLongRuns:
         with pytest.raises(ConnectionError, match="different request"):
             await bridge._send_request("ping")
         assert not bridge._connected
+
+
+class TestReconnect:
+    """Calls after a dropped or stale connection connect again instead of failing oddly."""
+
+    TOKEN = "t" * 64
+
+    def _opens(self, *fakes):
+        pairs = [(f.reader, f.writer) for f in fakes]
+        return mock.patch(
+            "freecad_mcp.bridge.socket.asyncio.open_connection",
+            mock.AsyncMock(side_effect=pairs),
+        )
+
+    @pytest.mark.asyncio
+    async def test_a_call_waiting_behind_a_dropped_one_gets_a_connection_error(self):
+        fake = FakeBridgeSocket(self.TOKEN, delay=0.2)
+        bridge = _bridge_on(fake, timeout=0.05)
+        results = await asyncio.gather(
+            bridge._send_request("ping"),
+            bridge._send_request("ping"),
+            return_exceptions=True,
+        )
+        assert all(isinstance(r, ConnectionError) for r in results), results
+
+    @pytest.mark.asyncio
+    async def test_after_freecad_restarts_the_next_call_connects_again(self):
+        old, new = FakeBridgeSocket(self.TOKEN), FakeBridgeSocket(self.TOKEN)
+        bridge = _bridge_on(old)
+        bridge._ever_connected = True
+        old.reader.at_eof = lambda: True
+        with self._opens(new):
+            assert await bridge._send_request("ping") == new.result
+        assert old.closed
+        assert bridge._writer is new.writer
+
+    @pytest.mark.asyncio
+    async def test_a_request_that_never_left_is_sent_again_on_a_new_connection(self):
+        old, new = FakeBridgeSocket(self.TOKEN), FakeBridgeSocket(self.TOKEN)
+        old.writer.drain = mock.AsyncMock(side_effect=BrokenPipeError("gone"))
+        bridge = _bridge_on(old)
+        bridge._ever_connected = True
+        with self._opens(new):
+            assert await bridge._send_request("ping") == new.result
+
+    @pytest.mark.asyncio
+    async def test_calls_that_find_it_disconnected_share_one_new_connection(self):
+        fake = FakeBridgeSocket(self.TOKEN)
+        bridge = SocketBridge(auth_token=self.TOKEN)
+        with self._opens(fake, FakeBridgeSocket(self.TOKEN)) as opened:
+            await asyncio.gather(bridge.connect(), bridge.connect())
+        assert opened.await_count == 1
+        assert bridge._connected
+
+    @pytest.mark.asyncio
+    async def test_a_signed_answer_without_its_id_is_not_taken(self):
+        fake = FakeBridgeSocket(self.TOKEN)
+        bridge = _bridge_on(fake)
+        await fake.answers.put(
+            b'{"jsonrpc": "2.0", "id": null, "result": 1, "sig": "x"}\n'
+        )
+        with pytest.raises(ConnectionError, match="different request"):
+            await bridge._send_request("ping")
+
+
+@pytest.mark.asyncio
+async def test_a_connection_freecad_closed_is_seen_before_sending():
+    """FreeCAD restarted: its close may not have reached the stream yet, so the socket is checked."""
+    import socket as sk
+
+    ours, theirs = sk.socketpair()
+    ours.setblocking(False)
+    bridge = SocketBridge(auth_token="t" * 64)
+    writer = mock.MagicMock()
+    writer.is_closing = lambda: False
+    writer.get_extra_info = (
+        lambda name, default=None: ours if name == "socket" else default
+    )
+    reader = mock.MagicMock()
+    reader.at_eof = lambda: False
+    bridge._reader, bridge._writer = reader, writer
+    assert bridge._alive()
+    theirs.close()
+    assert not bridge._alive()
+    ours.close()

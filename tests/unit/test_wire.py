@@ -134,6 +134,8 @@ def test_stopping_with_a_client_connected_is_quiet(bridge, caplog):
     time.sleep(0.3)  # the bridge takes the connection and waits for a request
     with caplog.at_level("ERROR", logger="asyncio"):
         bridge.stop()
+        # exit cleanup right after must not cut the loop's own shutdown short
+        bridge._cleanup_for_exit()
         gc.collect()
     client.close()
     assert "destroyed but it is pending" not in caplog.text

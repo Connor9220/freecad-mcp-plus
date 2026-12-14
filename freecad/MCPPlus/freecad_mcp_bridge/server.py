@@ -218,6 +218,8 @@ def listen_hosts(
         elif host not in accepted:
             refused.append(
                 f"listening on {host} wasn't accepted in Edit > Preferences > MCP+"
+                f" (without the GUI: add it to {approval.LISTEN_PARAM} in"
+                " BaseApp/Preferences/Mod/MCPPlus, addresses separated by spaces)"
             )
         else:
             hosts.append(host)
@@ -605,14 +607,7 @@ class FreecadMCPPlugin:
             with contextlib.suppress(Exception):
                 self._xmlrpc_server.socket.close()
 
-        # Stop socket server - close the server and stop the event loop (once)
-        if (
-            self._socket_loop
-            and self._socket_server
-            and not self._socket_loop.is_closed()
-        ):
-            self._socket_loop.call_soon_threadsafe(self._socket_server.close)
-            self._socket_loop.call_soon_threadsafe(self._socket_loop.stop)
+        self._stop_socket_loop()
 
         # Wait briefly for threads - they're daemon threads so they'll
         # be killed when the main thread exits anyway
@@ -635,6 +630,18 @@ class FreecadMCPPlugin:
 
         if FREECAD_AVAILABLE:
             FreeCAD.Console.PrintMessage("MCP+ Bridge stopped\n")
+
+    def _stop_socket_loop(self) -> None:
+        """Close the socket server and stop its loop, once however often it is called.
+
+        A second stop would cut short the loop's own shutdown (see _run_socket_server),
+        and the loop may close between any check here and the calls.
+        """
+        server, self._socket_server = self._socket_server, None
+        if self._socket_loop and server:
+            with contextlib.suppress(RuntimeError):
+                self._socket_loop.call_soon_threadsafe(server.close)
+                self._socket_loop.call_soon_threadsafe(self._socket_loop.stop)
 
     def _cleanup_for_exit(self) -> None:
         """Clean up server resources during Python exit (atexit handler).
@@ -691,11 +698,7 @@ class FreecadMCPPlugin:
             with contextlib.suppress(Exception):
                 self._xmlrpc_server.socket.close()
 
-        # Stop socket server
-        if self._socket_loop and self._socket_server:
-            with contextlib.suppress(Exception):
-                self._socket_loop.call_soon_threadsafe(self._socket_server.close)
-                self._socket_loop.call_soon_threadsafe(self._socket_loop.stop)
+        self._stop_socket_loop()
 
         # Don't wait for threads during exit - they're daemon threads
         # and will be killed anyway. Waiting can cause hangs.
