@@ -1,5 +1,13 @@
 # MCP+ Release Notes
 
+## Version 0.7.4 (2026-12-14)
+
+### Fixed
+
+- Socket mode (`FREECAD_MODE=socket`): a run longer than 30 s no longer leaves the connection one
+  answer behind, which made every later call fail ("up but not responding") until the bridge was
+  restarted. Runs wait their own time, and a request given up on closes the connection.
+
 ## Version 0.7.3 (2026-12-14)
 
 ### Added

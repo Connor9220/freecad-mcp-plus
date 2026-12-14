@@ -189,3 +189,75 @@ class TestSocketBridgeScreenshot:
             exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes
         assert namespace["_result_"]["success"] is True
         assert namespace["_result_"]["data"] == "cG5n"
+
+
+class FakeBridgeSocket:
+    """Answers each request line with a signed result, after delay seconds."""
+
+    def __init__(self, token, delay=0.0, result=None):
+        self.token = token
+        self.delay = delay
+        self.result = result or {"success": True, "result": 1}
+        self.answers: asyncio.Queue[bytes] = asyncio.Queue()
+        self.closed = False
+        self.reader = mock.MagicMock()
+        self.reader.readline = self.answers.get
+        self.writer = mock.MagicMock()
+        self.writer.write = self._request
+        self.writer.drain = mock.AsyncMock()
+        self.writer.close = lambda: setattr(self, "closed", True)
+
+    def _request(self, data):
+        from freecad_mcp.bridge import wire
+
+        request = json.loads(data)
+        response = {"jsonrpc": "2.0", "id": request["id"], "result": self.result}
+        response["sig"] = wire.sign_response(
+            self.token, request["auth"]["nonce"], wire.canonical(response)
+        )
+
+        async def answer():
+            await asyncio.sleep(self.delay)
+            await self.answers.put(json.dumps(response).encode() + b"\n")
+
+        asyncio.get_running_loop().create_task(answer())
+
+
+def _bridge_on(fake, timeout=30.0):
+    bridge = SocketBridge(timeout=timeout, auth_token=fake.token)
+    bridge._reader, bridge._writer, bridge._connected = fake.reader, fake.writer, True
+    return bridge
+
+
+class TestLongRuns:
+    """A run longer than the bridge's request timeout must not knock the connection out."""
+
+    TOKEN = "t" * 64
+
+    @pytest.mark.asyncio
+    async def test_a_run_waits_its_own_time_not_the_request_timeout(self):
+        fake = FakeBridgeSocket(self.TOKEN, delay=0.2)
+        bridge = _bridge_on(fake, timeout=0.05)
+        result = await bridge.execute_python("x = 1", timeout_ms=200)
+        assert result.success, result.stderr
+        assert bridge._connected
+
+    @pytest.mark.asyncio
+    async def test_a_request_given_up_on_drops_the_connection(self):
+        fake = FakeBridgeSocket(self.TOKEN, delay=0.2)
+        bridge = _bridge_on(fake, timeout=0.05)
+        with pytest.raises(ConnectionError, match="timed out"):
+            await bridge._send_request("ping")
+        # its answer still comes; the next request must not read it as its own
+        assert fake.closed
+        assert not bridge._connected
+        assert bridge._writer is None
+
+    @pytest.mark.asyncio
+    async def test_an_answer_to_another_request_drops_the_connection(self):
+        fake = FakeBridgeSocket(self.TOKEN)
+        bridge = _bridge_on(fake)
+        await fake.answers.put(b'{"jsonrpc": "2.0", "id": "old", "result": 1}\n')
+        with pytest.raises(ConnectionError, match="different request"):
+            await bridge._send_request("ping")
+        assert not bridge._connected

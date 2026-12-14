@@ -44,6 +44,9 @@ from freecad_mcp.bridge.wire import (
 DEFAULT_SOCKET_HOST = "localhost"
 DEFAULT_SOCKET_PORT = 9876
 DEFAULT_TIMEOUT = 30.0
+# Extra time a run's call waits beyond the bridge's own timeout, so the bridge's
+# "still running" answer (with its job token) arrives before the call gives up
+RESPONSE_MARGIN_S = 15.0
 
 
 class JsonRpcError(Exception):
@@ -188,6 +191,11 @@ class SocketBridge(FreecadBridge):
         request = {"jsonrpc": "2.0", **core, "auth": auth}
 
         async with self._lock:
+            # One connection carries every request in turn. A request given up on
+            # (timeout, cancel, lost connection) may still get its answer later, which the
+            # next request would read as its own: drop the connection instead, and the
+            # next call connects again.
+            answered = False
             try:
                 # Send request
                 request_data = json.dumps(request).encode("utf-8") + b"\n"
@@ -201,11 +209,15 @@ class SocketBridge(FreecadBridge):
                 )
 
                 if not response_data:
-                    self._connected = False
                     msg = "Connection closed by server"
                     raise ConnectionError(msg)
+                answered = True
 
                 response = json.loads(response_data.decode("utf-8"))
+                if response.get("id") not in (request_id, None):
+                    answered = False
+                    msg = "FreeCAD answered a different request"
+                    raise ConnectionError(msg)
                 sig = response.pop("sig", None)
                 # An unsigned error is only a refusal; anything else must be signed
                 must_be_signed = sig is not None or "error" not in response
@@ -236,16 +248,20 @@ class SocketBridge(FreecadBridge):
                 msg = f"Invalid JSON response: {e}"
                 raise ConnectionError(msg) from e
             except (ConnectionResetError, BrokenPipeError) as e:
-                self._connected = False
-                if self._auto_reconnect:
-                    # Try to reconnect
-                    try:
-                        await self.connect()
-                        return await self._send_request(method, params, wait_s)
-                    except Exception:
-                        pass
                 msg = f"Connection lost: {e}"
                 raise ConnectionError(msg) from e
+            finally:
+                if not answered:
+                    self._drop_connection()
+
+    def _drop_connection(self) -> None:
+        """Close the connection now; the next call connects again (see get_bridge)."""
+        if self._writer is not None:
+            with contextlib.suppress(Exception):
+                self._writer.close()
+        self._reader = None
+        self._writer = None
+        self._connected = False
 
     async def ping(self) -> float:
         """Ping FreeCAD to check connection and measure latency.
@@ -327,9 +343,10 @@ class SocketBridge(FreecadBridge):
                         "echo": echo,
                         "nested": while_busy,
                     },
+                    # Wait for the bridge's own "still running" answer
+                    wait_s=timeout_ms / 1000 + RESPONSE_MARGIN_S,
                 ),
-                # Leave room for the bridge's own "still running" answer
-                timeout=timeout_ms / 1000 + 15,
+                timeout=timeout_ms / 1000 + 2 * RESPONSE_MARGIN_S,
             )
             elapsed = (time.perf_counter() - start) * 1000
 
@@ -395,6 +412,7 @@ class SocketBridge(FreecadBridge):
         return await self._send_request(
             "get_output_page",
             {"job_token": job_token, "page_no": page_no, "wait_ms": wait_ms},
+            wait_s=wait_ms / 1000 + RESPONSE_MARGIN_S,
         )
 
     async def bridge_status(self) -> dict[str, Any]:
