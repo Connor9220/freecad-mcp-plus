@@ -7,6 +7,10 @@
 - Socket mode (`FREECAD_MODE=socket`): a run longer than 30 s no longer leaves the connection one
   answer behind, which made every later call fail ("up but not responding") until the bridge was
   restarted. Runs wait their own time, and a request given up on closes the connection.
+- Stopping the bridge while a client is connected no longer prints a "Task was destroyed but it is
+  pending" traceback.
+- **MCP+ Bridge Status** also says whether the bridge is busy and for how long, how many requests
+  wait, and any dialog or approval it waits on, so a long run doesn't look like a hang.
 
 ## Version 0.7.3 (2026-12-14)
 

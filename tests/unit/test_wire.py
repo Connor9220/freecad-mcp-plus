@@ -126,6 +126,19 @@ def bridge(monkeypatch, tmp_path):
                 del sys.modules[name]
 
 
+def test_stopping_with_a_client_connected_is_quiet(bridge, caplog):
+    """An open socket client used to leave a "Task was destroyed but it is pending" error."""
+    import gc
+
+    client = socket.create_connection(("localhost", bridge.socket_port), 1)
+    time.sleep(0.3)  # the bridge takes the connection and waits for a request
+    with caplog.at_level("ERROR", logger="asyncio"):
+        bridge.stop()
+        gc.collect()
+    client.close()
+    assert "destroyed but it is pending" not in caplog.text
+
+
 class TestXmlRpc:
     def test_signed_call_and_signed_answer(self, bridge):
         proxy = signed_proxy("localhost", bridge.xmlrpc_port, TOKEN)
@@ -429,3 +442,27 @@ def test_client_refuses_unencrypted_remote(monkeypatch):
         auth.tls_context_for("192.168.1.20", TOKEN)
     assert auth.tls_context_for("localhost", TOKEN) is None
     assert os.environ.get("FREECAD_MCP_TLS") is None
+
+
+def test_bridge_status_command_says_what_the_bridge_is_doing():
+    """The Bridge Status lines a user reads when a long run makes FreeCAD look stuck."""
+    with patch.dict(sys.modules, {"FreeCAD": MagicMock(), "FreeCADGui": MagicMock()}):
+        sys.modules.pop("freecad.MCPPlus.commands", None)
+        from freecad.MCPPlus import commands
+
+        lines = commands._activity(
+            {
+                "busy": {"running_s": 41.6},
+                "queue_depth": 2,
+                "modal_dialog": "Expression Editor",
+                "approval_pending": None,
+            }
+        )
+        idle = commands._activity({"busy": None, "queue_depth": 0})
+        sys.modules.pop("freecad.MCPPlus.commands", None)
+    assert lines == [
+        "Busy: running a request for 42 s",
+        "Waiting: 2 request(s)",
+        "Waiting on the dialog: 'Expression Editor'",
+    ]
+    assert idle == ["Busy: no"]

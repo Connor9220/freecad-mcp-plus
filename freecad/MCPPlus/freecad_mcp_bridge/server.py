@@ -605,8 +605,12 @@ class FreecadMCPPlugin:
             with contextlib.suppress(Exception):
                 self._xmlrpc_server.socket.close()
 
-        # Stop socket server - close the server and stop the event loop
-        if self._socket_loop and self._socket_server:
+        # Stop socket server - close the server and stop the event loop (once)
+        if (
+            self._socket_loop
+            and self._socket_server
+            and not self._socket_loop.is_closed()
+        ):
             self._socket_loop.call_soon_threadsafe(self._socket_server.close)
             self._socket_loop.call_soon_threadsafe(self._socket_loop.stop)
 
@@ -1222,7 +1226,18 @@ class FreecadMCPPlugin:
                     f"MCP+ Bridge: Failed to start JSON-RPC server: {e}\n"
                 )
         finally:
-            self._socket_loop.close()
+            # Connections still open (a client waiting for its next request) end here, before
+            # the loop closes: else Python reports each one as "destroyed but pending"
+            loop = self._socket_loop
+            pending = [t for t in asyncio.all_tasks(loop) if not t.done()]
+            for task in pending:
+                task.cancel()
+            if pending:
+                with contextlib.suppress(Exception):
+                    loop.run_until_complete(
+                        asyncio.gather(*pending, return_exceptions=True)
+                    )
+            loop.close()
 
     async def _start_socket_server(self) -> None:
         """Start the TCP server; each connection is TLS-PSK or plain, from its first byte."""

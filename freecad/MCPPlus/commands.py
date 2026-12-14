@@ -239,8 +239,32 @@ class MCPBridgeStatusCommand:
             FreeCAD.Console.PrintMessage(
                 f"  Requests processed: {_mcp_plugin.request_count}\n"
             )
+            for line in _activity(_mcp_plugin.bridge_status()):
+                FreeCAD.Console.PrintMessage(f"  {line}\n")
 
         FreeCAD.Console.PrintMessage("=" * 50 + "\n")
+
+
+def _activity(status: dict) -> list[str]:
+    """What the bridge is doing right now, from its status, in a few lines."""
+    busy = status.get("busy")
+    lines = []
+    if busy:
+        running = busy.get("running_s")
+        lines.append(
+            f"Busy: running a request for {running:.0f} s"
+            if running is not None
+            else "Busy: running a request"
+        )
+    else:
+        lines.append("Busy: no")
+    if status.get("queue_depth"):
+        lines.append(f"Waiting: {status['queue_depth']} request(s)")
+    if status.get("modal_dialog"):
+        lines.append(f"Waiting on the dialog: {status['modal_dialog']!r}")
+    if status.get("approval_pending"):
+        lines.append(f"Waiting for your approval: {status['approval_pending']}")
+    return lines
 
 
 class MCPBridgePreferencesCommand:
