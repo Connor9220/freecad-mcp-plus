@@ -27,16 +27,17 @@ cd.check(); cd.summary(); cd.post(modal=cd.modal.nibblerbot_post()); cd.snapshot
 Generic modules: `widgets` (read/set Qt like a user; reveals tabs; refuses
 hidden/disabled/expression-bound), `modal` (watcher answering modal dialogs by rule;
 unmatched ones rejected after 3 s and logged; rules `message_box`, `input_int`),
-`taskpanel` (panel lookup, pages, OK/Cancel), `xmouse` (real XTest pointer/keys, X11
-only, imported on demand), `xkeys_external.py` (XTest typing from outside FreeCAD),
-`mcp` (JSON-safe entry points the MCP tools call).
+`taskpanel` (panel lookup, pages, OK/Cancel), `player` (a task as a list of steps, done through
+Qt or with the real mouse; the `gui_steps` tool), `input` (the real mouse and keyboard: XTest on
+X11, `uinput_input` on Wayland, loaded only when used), `mcp` (JSON-safe entry points the MCP tools
+call).
 
 GuiDriver calls `QApplication.processEvents()` after each step (set a field, click, pick a tab or
 row), so the panel's signals and refreshes run before the next step reads it, as they would for a
 user. This is deliberate and an accepted risk: pumping events lets other queued work run in the
 middle of a step, and a dialog that closes there leaves dead widgets (see Gotchas below). Only the
 GUI-driving tools pump events: GuiDriver's `gui_*` and `cam_gui_*` tools, plus `gui_health`,
-`gui_reset` and `cam_record_demo` (`src/freecad_mcp/cam/fc_gui.py`, `fc_demo.py`). The modeling,
+`gui_reset` (`src/freecad_mcp/cam/fc_gui.py`). The modeling,
 document and CAM tools do not.
 
 CAM modules (`guidriver.cam`): `modal` (CAM dialog rules, plus the generic ones

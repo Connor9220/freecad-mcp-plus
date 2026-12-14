@@ -127,6 +127,39 @@ class TestToolsAsk:
         bridge.execute_python.assert_not_called()
 
     @pytest.mark.asyncio
+    async def test_gui_steps_asks_before_moving_the_mouse(self):
+        from freecad_mcp.tools.gui_steps import register_steps_tools
+
+        tools = {}
+        mcp = MagicMock()
+        mcp.tool = lambda: lambda func: tools.setdefault(func.__name__, func)
+        bridge = _bridge({"decision": "deny"})
+        bridge.execute_python = AsyncMock()
+        register_steps_tools(mcp, _getter(bridge))
+        steps = [{"actions": [{"click": {"tool": "PartDesign_Body"}}]}]
+        with pytest.raises(PermissionError):
+            await tools["gui_steps"](steps, mode="mouse")
+        assert bridge.request_approval.call_args.args[0] == "gui_steps"
+        assert "PartDesign_Body" in bridge.request_approval.call_args.args[1]
+        bridge.execute_python.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_gui_steps_in_qt_mode_does_not_ask(self):
+        from freecad_mcp.tools.gui_steps import register_steps_tools
+
+        tools = {}
+        mcp = MagicMock()
+        mcp.tool = lambda: lambda func: tools.setdefault(func.__name__, func)
+        bridge = _bridge({"decision": "deny"})
+        bridge.execute_python = AsyncMock(side_effect=RuntimeError("stop here"))
+        register_steps_tools(mcp, _getter(bridge))
+        with pytest.raises(RuntimeError, match="stop here"):
+            await tools["gui_steps"](
+                [{"actions": [{"click": {"tool": "PartDesign_Body"}}]}]
+            )
+        bridge.request_approval.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_fc_eval_asks_before_starting_freecadcmd(self):
         from freecad_mcp.tools import cam_headless
 

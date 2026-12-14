@@ -5,8 +5,8 @@
 """GuiDriver tools for FreeCAD Robust MCP Server.
 
 Drive the running FreeCAD GUI the way a user would, through the add-on's
-``guidriver`` package (shipped in ``freecad/MCPPlus/guidriver``, which
-FreeCAD puts on ``sys.path``): run toolbar commands, read and set task panel
+``guidriver`` package (shipped in ``freecad/MCPPlus/guidriver``, imported as
+``freecad.MCPPlus.guidriver``): run toolbar commands, read and set task panel
 widgets, press OK/Cancel, and answer modal dialogs by rule. A modal dialog no
 rule matches is rejected after 3 s and logged, so a call never hangs on it.
 

@@ -257,8 +257,9 @@ class TestAddonPackage:
             "modal.py",
             "taskpanel.py",
             "mcp.py",
-            "xmouse.py",
-            "xkeys_external.py",
+            "player.py",
+            "input.py",
+            "uinput_input.py",
             "cam/__init__.py",
             "cam/modal.py",
             "cam/taskpanel.py",
@@ -295,27 +296,30 @@ class TestAddonPackage:
 
     @pytest.mark.parametrize(
         "path",
-        sorted(
-            p
-            for p in GUIDRIVER.rglob("*.py")
-            if p.name not in ("xmouse.py", "xkeys_external.py")
-        ),
+        sorted(GUIDRIVER.rglob("*.py")),
         ids=lambda p: str(p.relative_to(GUIDRIVER)),
     )
     def test_imports_without_x11(self, path):
-        """Windows/macOS: only xmouse/xkeys_external need X11, loaded on demand.
+        """Windows/macOS: importing GuiDriver loads no X11 library and no Linux-only module.
 
-        No other guidriver module may import them or ctypes at module level.
+        input.py loads Xlib/XTest only when the mouse is driven; uinput_input (fcntl) is
+        imported only then too.
         """
-        for node in ast.parse(path.read_text()).body:
+        tree = ast.parse(path.read_text())
+        for node in tree.body:
             names = []
             if isinstance(node, ast.Import):
                 names = [a.name for a in node.names]
             elif isinstance(node, ast.ImportFrom):
                 names = [node.module or ""] + [a.name for a in node.names]
             for n in names:
-                assert n.split(".")[-1] not in ("xmouse", "xkeys_external", "ctypes"), (
-                    f"{path}: imports {n} at module level"
+                last = n.split(".")[-1]
+                assert last != "uinput_input", f"{path}: imports {n} at module level"
+                if path.name not in ("input.py", "uinput_input.py"):
+                    assert last not in ("ctypes", "fcntl"), f"{path}: imports {n}"
+            if not isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                assert "LoadLibrary" not in ast.unparse(node), (
+                    f"{path}: loads a library"
                 )
 
 

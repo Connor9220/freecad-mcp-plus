@@ -191,7 +191,9 @@ class MCPBridgePreferencesPage(QtWidgets.QWidget):
             "run_macro, fc_eval), much like typing into FreeCAD's Python console or running a "
             "macro. That code runs with your full permissions, so these settings control when "
             "it may run. Without it, the AI can still use the regular tools (modeling, sketches, "
-            "CAM and so on), but may not manage every task."
+            "CAM and so on), but may not manage every task. The same settings cover the AI "
+            "using your mouse and keyboard or recording your screen, which reach every window, not just "
+            "FreeCAD."
         )
         permission_intro.setWordWrap(True)
         security_layout.addRow(permission_intro)

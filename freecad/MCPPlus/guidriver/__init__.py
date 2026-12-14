@@ -14,7 +14,7 @@
 #   p.ok()                              # the task view's real OK button
 #   gd.edit(obj)                        # double-click equivalent
 #
-# Real XTest mouse/keys: guidriver.xmouse (imported on demand; needs X11).
+# A task as a list of steps, through Qt or the real mouse: guidriver.player (gui_steps).
 
 from . import modal, taskpanel, widgets
 from .modal import expect
@@ -25,6 +25,7 @@ panel = taskpanel.current
 __all__ = [
     "edit",
     "expect",
+    "fresh",
     "modal",
     "panel",
     "reload",
@@ -41,6 +42,36 @@ def _reload_order(name):
     parts = name.split(".")[__name__.count(".") :]
     cam = len(parts) > 1 and parts[1] == "cam"
     return (cam, -len(parts), name)
+
+
+_MTIMES: dict = {}  # module name -> source mtime when last loaded
+
+
+def fresh(*names):
+    """Import these guidriver modules, reloading any whose source changed since it was loaded.
+
+    So an edited player.py or input.py takes effect on the next MCP call, without
+    restarting FreeCAD. Give the modules in import order: once one is reloaded, the ones
+    after it are too, as they hold names imported from it. A module already loaded before
+    the first call here is reloaded once, as its file may have changed since. Returns the
+    last module.
+    """
+    import importlib
+    import os
+    import sys
+
+    module = None
+    changed = False
+    for name in names:
+        full = f"{__name__}.{name}"
+        loaded = full in sys.modules
+        module = importlib.import_module(full)
+        mtime = os.stat(module.__file__).st_mtime
+        if changed or (loaded and _MTIMES.get(name) != mtime):
+            module = importlib.reload(module)
+            changed = True
+        _MTIMES[name] = mtime
+    return module
 
 
 def reload():

@@ -81,7 +81,13 @@ def _isolated_token_file(tmp_path, monkeypatch):
 
 
 # The tool modules that ask the user before running the AI's code
-ASKING_TOOLS = ("cam_demo", "cam_headless", "execution", "macros", "validation")
+ASKING_TOOLS = (
+    "cam_headless",
+    "execution",
+    "gui_steps",
+    "macros",
+    "validation",
+)
 
 
 @pytest.fixture(autouse=True)

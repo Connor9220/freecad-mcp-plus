@@ -1,5 +1,32 @@
 # MCP+ Release Notes
 
+## Version 0.8.0 (2026-12-14)
+
+### Added
+
+- **GUI steps** (`gui_steps`): plays a list of GUI steps (toolbar buttons, menus, tree items, task panel
+  fields, sketch points, keys, typing) in one call, two ways:
+  - `mode="qt"` (default): fast, through FreeCAD and Qt, no mouse.
+  - `mode="mouse"`: the real pointer and keyboard, so you can watch it work. Pace `fast`
+    (default), or `teach` / `demo` with a caption for each step; press Space to pause.
+- Every action is checked against what FreeCAD shows (input hint, undo, edit mode, task panel,
+  dialogs, Report view), and a step can say what it expects. A failed step reports what FreeCAD
+  showed before and after it.
+- **GUI state** (`gui_state`): what FreeCAD's GUI shows right now, with notes on driving this FreeCAD version.
+- **Recording** (`gui_record_start`, `gui_record_stop`): record FreeCAD's display into an .mp4 while any
+  tool works (X11, needs ffmpeg). `gui_steps` can record a run too.
+- Mouse runs work in a Wayland session through `/dev/uinput` (needs write access to it).
+
+### Changed
+
+- A mouse run, recording your screen and `python` steps ask first, like the AI's code ("This
+  session" or "Always" stops the asking). Mode `qt` doesn't ask, and refuses typing into the
+  Python console or running macros.
+
+### Removed
+
+- `cam_record_demo`: `gui_steps` with `record` replaces it.
+
 ## Version 0.7.4 (2026-12-14)
 
 ### Fixed
