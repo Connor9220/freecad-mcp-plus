@@ -1,5 +1,20 @@
 # MCP+ Release Notes
 
+## Version 0.7.3 (2026-12-14)
+
+### Added
+
+- Setting **Listen on** to an address besides localhost shows a warning first; the bridge listens
+  there only once you accept it.
+
+### Fixed
+
+- The bridge no longer writes to FreeCAD's status bar every five seconds; the status indicator
+  stays.
+- `package.xml` has no `<subdirectory>`, so the add-on's module names stay off `sys.path`.
+- The repository URLs in `package.xml` match the GitHub name's case, so the Addon Manager no
+  longer warns that they differ.
+
 ## Version 0.7.2 (2026-12-07)
 
 ### Changed

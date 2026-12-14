@@ -309,9 +309,19 @@ def bridge_modules(monkeypatch, tmp_path):
 )
 def test_where_the_bridge_listens(bridge_modules, host, psk, listens_on):
     """Localhost and at most one other address, never all at once, and only with TLS-PSK."""
+    bridge_modules.approval.set_accepted_listen_addresses(["192.168.1.20", "10.0.0.5"])
     with patch.object(bridge_modules.wire, "psk_available", return_value=psk):
         plugin = bridge_modules.server.FreecadMCPPlugin(host=host, auth_token=TOKEN)
     assert plugin._hosts == listens_on
+
+
+def test_listens_only_where_accepted(bridge_modules):
+    """An address besides localhost needs the user's OK in the preferences first."""
+    with patch.object(bridge_modules.wire, "psk_available", return_value=True):
+        plugin = bridge_modules.server.FreecadMCPPlugin(
+            host="localhost, 192.168.1.20", auth_token=TOKEN
+        )
+    assert plugin._hosts == ["localhost"]
 
 
 class TestOtherComputers:

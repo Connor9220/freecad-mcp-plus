@@ -81,7 +81,7 @@ default), so other computers can't reach it. Every request and every answer is s
 - To use FreeCAD from another computer, the simplest way is to run the MCP server there over ssh
   as a stdio server (`ssh <host> freecad-mcp`), which keeps the bridge on localhost. Otherwise set
   **Listen on** to localhost and one of this computer's addresses, such as
-  `localhost, 192.168.0.10` (leave localhost out to use the address only; `0.0.0.0` isn't allowed; the first time
+  `localhost, 192.168.0.10` (leave localhost out to use the address only; `0.0.0.0` isn't allowed; FreeCAD warns and asks you to accept each new address before it listens there; the first time
   another computer connects, FreeCAD asks whether to let it in, for this session or always) and give the MCP server there the token in `FREECAD_AUTH_TOKEN`. Those connections are encrypted with the token as the key
   (TLS-PSK), which needs Python 3.13 or newer on both sides: FreeCAD's own Python and the MCP
   server's. On an older FreeCAD the bridge stays on localhost; an ssh tunnel to its port works

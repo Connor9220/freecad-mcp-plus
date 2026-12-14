@@ -2,12 +2,15 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""The user's say before code written by the AI runs, and before another computer connects.
+"""The user's say before AI code runs, before listening off localhost, before a computer connects.
 
 The MCP server asks here before a tool runs Python the AI wrote (execute_python and the
 like). The user runs it once, for the rest of this FreeCAD session, or always (saved in the
 preferences), or not at all. Headless FreeCAD can't ask, so it runs the AI's code only when
 the user turned that on in the preferences (off by default).
+
+The bridge listens on an address besides localhost only once the user accepted the warning
+for it in the preferences (saved; removing the address forgets it).
 
 Another computer (one with the token, over TLS-PSK) connects only once the user lets it, for
 this session or always; headless FreeCAD lets in only those always allowed.
@@ -31,6 +34,8 @@ ALWAYS_PARAM = "RunCodeWithoutAsking"
 HEADLESS_PARAM = "RunCodeHeadless"
 # Other computers the user always lets connect (their addresses, space-separated)
 COMPUTERS_PARAM = "AllowedComputers"
+# Listen addresses the user accepted the warning for (space-separated)
+LISTEN_PARAM = "AcceptedListenAddresses"
 # An unanswered dialog closes after this long, as "don't run"
 ANSWER_TIMEOUT_S = 600
 
@@ -75,6 +80,18 @@ def always_allowed_computers() -> list[str]:
     if not FREECAD_AVAILABLE:
         return []
     return FreeCAD.ParamGet(PARAM_PATH).GetString(COMPUTERS_PARAM, "").split()
+
+
+def accepted_listen_addresses() -> list[str]:
+    """The addresses besides localhost the user accepted the bridge listening on."""
+    if not FREECAD_AVAILABLE:
+        return []
+    return FreeCAD.ParamGet(PARAM_PATH).GetString(LISTEN_PARAM, "").split()
+
+
+def set_accepted_listen_addresses(addresses: list[str]) -> None:
+    """Save the addresses besides localhost the user accepted the bridge listening on."""
+    FreeCAD.ParamGet(PARAM_PATH).SetString(LISTEN_PARAM, " ".join(addresses))
 
 
 def forget_computers() -> None:

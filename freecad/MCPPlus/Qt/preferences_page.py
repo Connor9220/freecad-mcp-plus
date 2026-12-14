@@ -369,15 +369,47 @@ class MCPBridgePreferencesPage(QtWidgets.QWidget):
         )
 
     def _allowed_listen(self, setting: str) -> str:
-        """``setting`` without the addresses the bridge may not listen on (says why)."""
+        """``setting`` without the addresses the bridge may not listen on (says why).
+
+        Warns before each new address besides localhost; only the accepted ones stay.
+        """
+        from ..freecad_mcp_bridge import approval, wire
         from ..freecad_mcp_bridge.server import listen_hosts
 
-        hosts, refused = listen_hosts(setting)
+        hosts, refused = listen_hosts(
+            setting, accepted=setting.replace(",", " ").split()
+        )
+        accepted = approval.accepted_listen_addresses()
+        for host in [h for h in hosts if not wire.is_loopback(h) and h not in accepted]:
+            if self._accept_listen(host):
+                accepted.append(host)
+            else:
+                hosts.remove(host)
+                refused.append(f"listening on {host} wasn't accepted")
+        hosts = hosts or ["localhost"]
+        approval.set_accepted_listen_addresses(
+            [h for h in hosts if not wire.is_loopback(h)]
+        )
         if refused:
             QtWidgets.QMessageBox.warning(
                 self, "MCP+", "Removed from Listen on:\n" + "\n".join(refused)
             )
         return ", ".join(hosts)
+
+    def _accept_listen(self, host: str) -> bool:
+        """Warn about listening on ``host``; True if the user accepts."""
+        answer = QtWidgets.QMessageBox.warning(
+            self,
+            "MCP+",
+            f"Listening on {host} lets other computers on that network reach the MCP+ "
+            "bridge.\n\nAny of them with your token can ask to run code in FreeCAD with your "
+            "full permissions. The connection is encrypted, and each computer still needs "
+            "your OK the first time it connects.\n\n"
+            f"Listen on {host}?",
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        return answer == QtWidgets.QMessageBox.Yes
 
     def _show_computers(self) -> None:
         """Show the other computers always allowed to connect."""

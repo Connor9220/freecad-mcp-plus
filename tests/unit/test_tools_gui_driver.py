@@ -3,7 +3,6 @@
 import ast
 import sys
 import types
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
@@ -246,12 +245,9 @@ class TestGeneratedCode:
 
 
 class TestAddonPackage:
-    def test_package_xml_subdirectory_holds_guidriver(self):
-        """The workbench <subdirectory> holds the guidriver package."""
-        ns = {"p": "https://wiki.freecad.org/Package_Metadata"}
-        root = ET.parse(ROOT / "package.xml").getroot()  # noqa: S314
-        sub = root.find("p:content/p:workbench/p:subdirectory", ns).text
-        assert (ROOT / sub / "guidriver" / "__init__.py").exists()
+    def test_addon_package_holds_guidriver(self):
+        """The freecad.MCPPlus package holds the guidriver package."""
+        assert (ROOT / "freecad" / "MCPPlus" / "guidriver" / "__init__.py").exists()
 
     @pytest.mark.parametrize(
         "rel",

@@ -111,7 +111,7 @@ def _cleanup_all_servers() -> None:
     signal-disconnect crashes.  During startup there is a race window where
     timers may not yet exist if the GUI has not finished initialising; the
     cleanup is safe regardless because ``_cleanup_for_exit`` guards every
-    timer operation with ``if self._timer`` / ``if self._status_timer``.
+    timer operation with ``if self._timer``.
 
     The key insight is that ``deleteLater()`` doesn't work during shutdown
     because:
@@ -153,7 +153,6 @@ except ImportError:
 DEFAULT_SOCKET_PORT = 9876
 DEFAULT_XMLRPC_PORT = 9875
 QUEUE_POLL_INTERVAL_MS = 50
-STATUS_UPDATE_INTERVAL_MS = 5000  # Update status bar every 5 seconds
 HEADLESS_POLL_INTERVAL_S = 0.1  # Headless mode poll interval in seconds
 
 
@@ -189,12 +188,17 @@ def _addon_version() -> str | None:
     return None
 
 
-def listen_hosts(setting: str) -> tuple[list[str], list[str]]:
+def listen_hosts(
+    setting: str, accepted: list[str] | None = None
+) -> tuple[list[str], list[str]]:
     """The addresses in ``setting`` (comma separated) the bridge may listen on, and why not the rest.
 
     This computer's own (localhost), and at most one other, never every address at once,
-    and only with TLS-PSK; localhost when none is left.
+    only with TLS-PSK, and only once the user accepted the warning for it; localhost when none
+    is left. ``accepted`` stands in for the addresses saved as accepted.
     """
+    if accepted is None:
+        accepted = approval.accepted_listen_addresses()
     hosts: list[str] = []
     refused: list[str] = []
     for host in dict.fromkeys(h.strip() for h in setting.split(",") if h.strip()):
@@ -210,6 +214,10 @@ def listen_hosts(setting: str) -> tuple[list[str], list[str]]:
         elif any(not wire.is_loopback(h) for h in hosts):
             refused.append(
                 f"listening on {host} too isn't allowed: one address besides localhost"
+            )
+        elif host not in accepted:
+            refused.append(
+                f"listening on {host} wasn't accepted in Edit > Preferences > MCP+"
             )
         else:
             hosts.append(host)
@@ -427,8 +435,7 @@ class FreecadMCPPlugin:
         self._last_tick: float | None = None
         self._modal_title: str | None = None
 
-        # Status bar tracking
-        self._status_timer = None
+        # Request tracking (bridge_status)
         self._request_count = 0
         self._last_request_time: float | None = None
 
@@ -566,9 +573,6 @@ class FreecadMCPPlugin:
                 "MCP+: connected AI agents can run code with your full permissions\n"
             )
 
-        # Start status bar updates in GUI mode
-        self._start_status_updates()
-
     def stop(self) -> None:
         """Stop all servers.
 
@@ -578,9 +582,6 @@ class FreecadMCPPlugin:
         Qt tries to disconnect signals from partially-destroyed Python objects.
         """
         self._running = False
-
-        # Stop status bar updates
-        self._stop_status_updates()
 
         # Stop queue processor timer (GUI mode)
         # Must disconnect signal before deleteLater to avoid crash during cleanup
@@ -639,7 +640,7 @@ class FreecadMCPPlugin:
         like ``QMainWindow`` may already be destroyed, so accessing them would
         crash.
 
-        QTimer objects (``self._timer`` and ``self._status_timer``) are only
+        QTimer objects (``self._timer`` and ``self._watch_timer``) are only
         created when ``FreeCAD.GuiUp`` is True (GUI mode).  In headless mode
         these attributes remain ``None``, making this method a safe no-op for
         timer-related cleanup.  During startup there is a race window where
@@ -659,7 +660,7 @@ class FreecadMCPPlugin:
         It is safe to call multiple times.
 
         This method is called by the atexit handler.  For normal shutdown, use
-        ``stop()`` instead which also clears the status bar.
+        ``stop()`` instead.
         """
         self._running = False
 
@@ -672,19 +673,6 @@ class FreecadMCPPlugin:
             if not timer:
                 continue
             setattr(self, attr, None)  # Clear reference first
-            with contextlib.suppress(Exception):
-                timer.stop()
-            with contextlib.suppress(Exception):
-                timer.timeout.disconnect()
-            # Explicitly delete the C++ object to prevent GC crash
-            if shiboken_delete is not None:
-                with contextlib.suppress(Exception):
-                    shiboken_delete(timer)
-
-        # Stop status timer - use shiboken.delete() for immediate destruction
-        if self._status_timer:
-            timer = self._status_timer
-            self._status_timer = None  # Clear reference first
             with contextlib.suppress(Exception):
                 timer.stop()
             with contextlib.suppress(Exception):
@@ -762,102 +750,6 @@ class FreecadMCPPlugin:
             # This is more portable than signal.pause() and responds
             # quickly when stop() sets _running = False
             time.sleep(HEADLESS_POLL_INTERVAL_S)
-
-    # =========================================================================
-    # Status Bar Updates (GUI mode only)
-    # =========================================================================
-
-    def _start_status_updates(self) -> None:
-        """Start periodic status bar updates in GUI mode.
-
-        Creates a ``QTimer`` that fires every ``STATUS_UPDATE_INTERVAL_MS``
-        to refresh the FreeCAD main-window status bar.  Only runs when
-        ``FreeCAD.GuiUp`` is True; returns immediately in headless mode.
-
-        The timer created here is destroyed during shutdown by
-        ``_cleanup_for_exit`` (via ``shiboken.delete()``) or by
-        ``_stop_status_updates`` (via ``deleteLater()``).
-        """
-        QtCore = _get_qt_core()
-        if QtCore is None:
-            return
-
-        # Create timer for status updates
-        timer = QtCore.QTimer()
-        timer.timeout.connect(self._update_status_bar)
-        timer.start(STATUS_UPDATE_INTERVAL_MS)
-        self._status_timer = timer
-
-        # Show initial status
-        self._update_status_bar()
-
-    def _stop_status_updates(self) -> None:
-        """Stop status bar updates and clear the status.
-
-        Properly disconnects signals and schedules timer for deletion to
-        prevent crashes during Python finalization.
-        """
-        if self._status_timer:
-            with contextlib.suppress(Exception):
-                self._status_timer.stop()
-                self._status_timer.timeout.disconnect()
-                self._status_timer.deleteLater()
-            self._status_timer = None
-
-        # Clear status bar message
-        if FREECAD_AVAILABLE and FreeCAD.GuiUp:
-            self._set_status_bar("")
-
-    def _update_status_bar(self) -> None:
-        """Update the FreeCAD status bar with MCP bridge status."""
-        if not (FREECAD_AVAILABLE and FreeCAD.GuiUp):
-            return
-
-        # Build status message
-        ports = f"XML-RPC:{self._xmlrpc_port}" if self._enable_xmlrpc else ""
-        if ports:
-            ports = f" ({ports})"
-
-        if self._request_count > 0:
-            # Show activity info
-            if self._last_request_time:
-                elapsed = time.time() - self._last_request_time
-                if elapsed < 60:
-                    time_ago = f"{int(elapsed)}s ago"
-                else:
-                    time_ago = f"{int(elapsed / 60)}m ago"
-                status = f"🔌 MCP+ Bridge active{ports} | {self._request_count} requests | last: {time_ago}"
-            else:
-                status = (
-                    f"🔌 MCP+ Bridge active{ports} | {self._request_count} requests"
-                )
-        else:
-            status = f"🔌 MCP+ Bridge running{ports} | waiting for connections..."
-
-        self._set_status_bar(status)
-
-    def _set_status_bar(self, message: str) -> None:
-        """Set the FreeCAD main window status bar message.
-
-        Args:
-            message: Message to display in status bar.
-        """
-        if not (FREECAD_AVAILABLE and FreeCAD.GuiUp):
-            return
-
-        try:
-            main_window = FreeCADGui.getMainWindow()
-            if main_window:
-                status_bar = main_window.statusBar()
-                if status_bar:
-                    if message:
-                        # Show message persistently (0 = no timeout)
-                        status_bar.showMessage(message, 0)
-                    else:
-                        status_bar.clearMessage()
-        except Exception:
-            # Silently ignore status bar errors
-            pass
 
     def _record_request(self) -> None:
         """Record that a request was processed (for status tracking)."""

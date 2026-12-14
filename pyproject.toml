@@ -102,11 +102,11 @@ dev = [
 freecad-mcp = "freecad_mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/connor9220/freecad-mcp-plus"
-Documentation = "https://github.com/connor9220/freecad-mcp-plus#readme"
-Repository = "https://github.com/connor9220/freecad-mcp-plus.git"
-Issues = "https://github.com/connor9220/freecad-mcp-plus/issues"
-"Release Notes" = "https://github.com/connor9220/freecad-mcp-plus/blob/main/src/freecad_mcp/RELEASE_NOTES.md"
+Homepage = "https://github.com/Connor9220/freecad-mcp-plus"
+Documentation = "https://github.com/Connor9220/freecad-mcp-plus#readme"
+Repository = "https://github.com/Connor9220/freecad-mcp-plus.git"
+Issues = "https://github.com/Connor9220/freecad-mcp-plus/issues"
+"Release Notes" = "https://github.com/Connor9220/freecad-mcp-plus/blob/main/src/freecad_mcp/RELEASE_NOTES.md"
 
 [tool.hatch.version]
 source = "vcs"

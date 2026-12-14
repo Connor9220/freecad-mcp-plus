@@ -106,7 +106,7 @@ class TestCleanupForExit:
         # Simulate having started (timers exist)
         mock_timer = MagicMock()
         plugin._timer = mock_timer  # type: ignore[assignment]
-        plugin._status_timer = MagicMock()  # type: ignore[assignment]
+        plugin._watch_timer = MagicMock()  # type: ignore[assignment]
         plugin._running = True
 
         # Reset the mock to clear any previous calls
@@ -117,29 +117,6 @@ class TestCleanupForExit:
         # Verify that getMainWindow was NOT called
         mock_qt_env["FreeCADGui"].getMainWindow.assert_not_called()
 
-    def test_cleanup_for_exit_does_not_call_set_status_bar(self, mock_qt_env):
-        """_cleanup_for_exit should NOT call _set_status_bar().
-
-        _set_status_bar accesses the main window's status bar, which crashes
-        during Python finalization.
-        """
-        _clear_bridge_cache()
-
-        from freecad.MCPPlus.freecad_mcp_bridge import server
-
-        plugin = server.FreecadMCPPlugin()
-        plugin._timer = MagicMock()  # type: ignore[assignment]
-        plugin._status_timer = MagicMock()  # type: ignore[assignment]
-        plugin._running = True
-
-        # Spy on _set_status_bar
-        plugin._set_status_bar = MagicMock()  # type: ignore[method-assign]
-
-        plugin._cleanup_for_exit()
-
-        # Verify _set_status_bar was NOT called
-        plugin._set_status_bar.assert_not_called()
-
     def test_cleanup_for_exit_stops_timers(self, mock_qt_env):
         """_cleanup_for_exit should stop QTimer objects."""
         _clear_bridge_cache()
@@ -149,20 +126,20 @@ class TestCleanupForExit:
         plugin = server.FreecadMCPPlugin()
 
         mock_queue_timer = MagicMock()
-        mock_status_timer = MagicMock()
+        mock_watch_timer = MagicMock()
         plugin._timer = mock_queue_timer  # type: ignore[assignment]
-        plugin._status_timer = mock_status_timer  # type: ignore[assignment]
+        plugin._watch_timer = mock_watch_timer  # type: ignore[assignment]
         plugin._running = True
 
         plugin._cleanup_for_exit()
 
         # Verify timers were stopped
         mock_queue_timer.stop.assert_called_once()
-        mock_status_timer.stop.assert_called_once()
+        mock_watch_timer.stop.assert_called_once()
 
         # Verify references are cleared
         assert plugin._timer is None
-        assert plugin._status_timer is None
+        assert plugin._watch_timer is None
 
     def test_cleanup_for_exit_disconnects_timer_signals(self, mock_qt_env):
         """_cleanup_for_exit should disconnect timer signals."""
@@ -173,16 +150,16 @@ class TestCleanupForExit:
         plugin = server.FreecadMCPPlugin()
 
         mock_queue_timer = MagicMock()
-        mock_status_timer = MagicMock()
+        mock_watch_timer = MagicMock()
         plugin._timer = mock_queue_timer  # type: ignore[assignment]
-        plugin._status_timer = mock_status_timer  # type: ignore[assignment]
+        plugin._watch_timer = mock_watch_timer  # type: ignore[assignment]
         plugin._running = True
 
         plugin._cleanup_for_exit()
 
         # Verify signals were disconnected
         mock_queue_timer.timeout.disconnect.assert_called_once()
-        mock_status_timer.timeout.disconnect.assert_called_once()
+        mock_watch_timer.timeout.disconnect.assert_called_once()
 
     def test_cleanup_for_exit_uses_shiboken_delete(self, mock_qt_env):
         """_cleanup_for_exit should use shiboken.delete() to destroy Qt objects.
@@ -203,9 +180,9 @@ class TestCleanupForExit:
         plugin = server.FreecadMCPPlugin()
 
         mock_queue_timer = MagicMock()
-        mock_status_timer = MagicMock()
+        mock_watch_timer = MagicMock()
         plugin._timer = mock_queue_timer  # type: ignore[assignment]
-        plugin._status_timer = mock_status_timer  # type: ignore[assignment]
+        plugin._watch_timer = mock_watch_timer  # type: ignore[assignment]
         plugin._running = True
 
         # Reset the mock to track calls during cleanup
@@ -217,7 +194,7 @@ class TestCleanupForExit:
         assert mock_qt_env["shiboken_delete"].call_count == 2
         calls = [call[0][0] for call in mock_qt_env["shiboken_delete"].call_args_list]
         assert mock_queue_timer in calls
-        assert mock_status_timer in calls
+        assert mock_watch_timer in calls
 
     def test_cleanup_for_exit_does_not_use_delete_later(self, mock_qt_env):
         """_cleanup_for_exit should NOT use deleteLater().
@@ -233,16 +210,16 @@ class TestCleanupForExit:
         plugin = server.FreecadMCPPlugin()
 
         mock_queue_timer = MagicMock()
-        mock_status_timer = MagicMock()
+        mock_watch_timer = MagicMock()
         plugin._timer = mock_queue_timer  # type: ignore[assignment]
-        plugin._status_timer = mock_status_timer  # type: ignore[assignment]
+        plugin._watch_timer = mock_watch_timer  # type: ignore[assignment]
         plugin._running = True
 
         plugin._cleanup_for_exit()
 
         # Verify deleteLater was NOT called
         mock_queue_timer.deleteLater.assert_not_called()
-        mock_status_timer.deleteLater.assert_not_called()
+        mock_watch_timer.deleteLater.assert_not_called()
 
     def test_cleanup_for_exit_sets_running_false(self, mock_qt_env):
         """_cleanup_for_exit should set _running to False."""
@@ -266,7 +243,7 @@ class TestCleanupForExit:
         plugin = server.FreecadMCPPlugin()
         # Simulate headless mode: no timers were created
         plugin._timer = None
-        plugin._status_timer = None
+        plugin._watch_timer = None
         plugin._running = True
 
         # Should not raise
@@ -282,7 +259,7 @@ class TestCleanupForExit:
 
         plugin = server.FreecadMCPPlugin()
         plugin._timer = MagicMock()  # type: ignore[assignment]
-        plugin._status_timer = MagicMock()  # type: ignore[assignment]
+        plugin._watch_timer = MagicMock()  # type: ignore[assignment]
         plugin._running = True
 
         # Call twice - should not raise
@@ -291,7 +268,7 @@ class TestCleanupForExit:
 
         assert plugin._running is False
         assert plugin._timer is None
-        assert plugin._status_timer is None
+        assert plugin._watch_timer is None
 
 
 class TestAtexitHandler:

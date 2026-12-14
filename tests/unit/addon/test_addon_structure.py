@@ -212,9 +212,9 @@ class TestPackageXml:
         """package.xml should reference the correct workbench classname."""
         assert "<classname>MCPPlusWorkbench</classname>" in package_xml
 
-    def test_workbench_subdirectory(self, package_xml: str) -> None:
-        """package.xml should reference the correct subdirectory (new-style)."""
-        assert "./freecad/MCPPlus/" in package_xml
+    def test_no_workbench_subdirectory(self, package_xml: str) -> None:
+        """No <subdirectory>: FreeCAD would put generic names (commands, Qt) on sys.path."""
+        assert "<subdirectory>" not in package_xml
 
     def test_workbench_icon(self, package_xml: str) -> None:
         """package.xml should reference the workbench icon (new-style path)."""
