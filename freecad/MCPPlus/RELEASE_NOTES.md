@@ -11,6 +11,17 @@
   They now walk the widget tree in a way that leaves the wrappers alone.
 - `gui_steps`: a sketch point outside the view no longer fails with a Coin argument error when
   the view zooms out to reach it.
+- Windows: the MCP server no longer fails at startup with `No module named 'resource'`. The
+  headless runner (`fc_eval`, `cam_tests`) runs there at below-normal priority, with no memory
+  cap, and a timeout kills its process tree.
+- The server builds from an install with no git history, such as the Addon Manager's copy. Before,
+  `uv run --project <add-on>` failed with "setuptools-scm was unable to detect version". The
+  version now comes from the add-on's own.
+- A first start could fail on Windows when uv picked Python 3.15, for which `pywin32` (needed by
+  the MCP SDK there) has no build yet. The add-on now tells uv to use Python 3.13
+  (`.python-version`).
+- macOS: a headless run (`fc_eval`, `cam_tests`) carries on without its memory cap when the system
+  refuses one, instead of failing before FreeCAD starts.
 
 ### Changed
 

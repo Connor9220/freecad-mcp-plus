@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("fcntl", reason="uinput is Linux only")
+
 SPEC = importlib.util.spec_from_file_location(
     "uinput_input",
     Path(__file__).parents[2] / "freecad" / "MCPPlus" / "guidriver" / "uinput_input.py",

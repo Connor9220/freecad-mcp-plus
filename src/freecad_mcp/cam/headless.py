@@ -7,6 +7,8 @@
 Runs in the MCP server process (no FreeCAD import). Every FreeCAD process is
 started from the tree's own build through pixi, in safe mode, with stdin from
 /dev/null, niced, in its own process group (a timeout kills the whole group).
+On Windows it runs at below-normal priority with no memory cap, and a timeout
+kills its process tree.
 
 Known FreeCADCmd traps handled here:
 
@@ -25,7 +27,6 @@ import difflib
 import json
 import os
 import re
-import resource
 import shutil
 import signal
 import subprocess
@@ -33,6 +34,11 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+try:
+    import resource  # the memory cap; Unix only
+except ImportError:  # Windows
+    resource = None  # type: ignore[assignment]
 
 from freecad_mcp.bridge.wire import work_dir
 from freecad_mcp.cam import tree
@@ -66,9 +72,16 @@ def _command(repo: Path, binary: str = "FreeCADCmd") -> list[str]:
 
 
 def _kill_group(proc: subprocess.Popen[str]) -> None:
-    """SIGKILL the process group proc leads (it was started in a new session)."""
-    with contextlib.suppress(ProcessLookupError, PermissionError):
-        os.killpg(proc.pid, signal.SIGKILL)
+    """Kill proc and what it started: its process group (Unix), its process tree (Windows)."""
+    if os.name == "posix":
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, signal.SIGKILL)
+    elif proc.poll() is None:
+        subprocess.run(  # noqa: S603 - fixed argv, no shell
+            ["taskkill", "/F", "/T", "/PID", str(proc.pid)],  # noqa: S607 - Windows' own tool
+            capture_output=True,
+            check=False,
+        )
 
 
 def run_process(
@@ -87,15 +100,23 @@ def run_process(
     limit = int(memory_gb * 1024**3) if memory_gb else None
 
     def pre() -> None:
-        if limit:
-            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        if limit and resource is not None:
+            # macOS may refuse an address-space limit; run without the cap rather than not at all
+            with contextlib.suppress(ValueError, OSError):
+                resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
         os.nice(10)
 
+    if os.name == "posix":
+        spawn: dict[str, Any] = {"start_new_session": True, "preexec_fn": pre}
+    else:  # Windows: no preexec_fn, rlimit or nice; its own group at a lower priority
+        spawn = {
+            "creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+        }
     t0 = time.monotonic()
     proc = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
         cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, text=True, errors="replace",
-        start_new_session=True, preexec_fn=pre,  # noqa: PLW1509 - rlimit/nice must be set in the child
+        stderr=subprocess.PIPE, text=True, errors="replace", **spawn,
     )  # fmt: skip
     timed_out = False
     try:
