@@ -32,6 +32,7 @@ from . import widgets
 from .input import _cursor, _type_qt, for_display, input_backend, keys_qt
 
 CAPTION_NAME = "mcpStepsCaption"
+_VIEWPORT_NAME = "qt_scrollarea_viewport"  # Qt's name for a scroll area's viewport
 STALE_S = 60.0  # a "running" run with no activity for this long can be replaced
 
 
@@ -389,8 +390,8 @@ def _uncovered(w):
 
 def _visible_tab(names):
     """(bar, index) of a visible tab whose text is one of names, else None."""
-    for bar in _mw().findChildren(QtWidgets.QTabBar):
-        if not _alive(bar) or not bar.isVisible():
+    for bar in widgets.below(_mw(), QtWidgets.QTabBar):
+        if not bar.isVisible():
             continue
         for i in range(bar.count()):
             if bar.tabText(i).replace("&", "") in names:
@@ -415,8 +416,8 @@ def _tab_target(names):
 
 
 def _prop_editor():
-    for t in _mw().findChildren(QtWidgets.QTreeView):
-        if _alive(t) and t.objectName() == "propertyEditorData" and t.isVisible():
+    for t in widgets.below(_mw(), QtWidgets.QTreeView, "propertyEditorData"):
+        if t.isVisible():
             return t
     raise LookupError("Property View (Data) is not visible")
 
@@ -441,7 +442,7 @@ def _prop_cell(label, prop_name, xfrac=0.35):
         i = _prop_index(label, prop_name)
         p.scrollTo(i)
         r = p.visualRect(i)
-        g = p.viewport().mapToGlobal(
+        g = _viewport(p).mapToGlobal(
             QtCore.QPoint(r.left() + int(r.width() * xfrac), r.center().y())
         )
         return g.x(), g.y()
@@ -450,8 +451,8 @@ def _prop_cell(label, prop_name, xfrac=0.35):
 
 
 def _tree_widget():
-    for t in _mw().findChildren(QtWidgets.QTreeWidget):
-        if _alive(t) and t.metaObject().className() == "Gui::TreeWidget":
+    for t in widgets.below(_mw(), QtWidgets.QTreeWidget):
+        if t.metaObject().className() == "Gui::TreeWidget":
             return t
     raise LookupError("tree view not found")
 
@@ -493,7 +494,7 @@ def _tree_item(label):
         r = t.visualItemRect(it)
         if r.isEmpty():
             raise LookupError(f"tree item {label!r} is not visible")
-        g = t.viewport().mapToGlobal(
+        g = _viewport(t).mapToGlobal(
             QtCore.QPoint(r.left() + min(40, r.width() // 2), r.center().y())
         )
         return g.x(), g.y()
@@ -517,11 +518,12 @@ def _popup_item(text):
                 if a.isVisible() and _plain(a.text()) == _plain(text):
                     return _center(w, w.actionGeometry(a))
             raise LookupError(f"menu has no item {text!r}")
-        view = (
-            w
+        views = (
+            [w]
             if isinstance(w, QtWidgets.QAbstractItemView)
-            else w.findChild(QtWidgets.QAbstractItemView)
+            else widgets.below(w, QtWidgets.QAbstractItemView)
         )
+        view = views[0] if views else None
         if view is None:
             raise LookupError("the open popup has no item list")
         m = view.model()
@@ -529,15 +531,24 @@ def _popup_item(text):
             i = m.index(r, 0)
             if str(m.data(i)) == str(text):
                 view.scrollTo(i)
-                g = view.viewport().mapToGlobal(view.visualRect(i).center())
+                g = _viewport(view).mapToGlobal(view.visualRect(i).center())
                 return g.x(), g.y()
         raise LookupError(f"dropdown has no item {text!r}")
 
     return f
 
 
+def _viewport(view):
+    """view.viewport(), found among its children (see widgets.below)."""
+    return next(c for c in widgets.kids(view) if c.objectName() == _VIEWPORT_NAME)
+
+
+def _mdi_area():
+    return next(iter(widgets.below(_mw(), QtWidgets.QMdiArea)), None)
+
+
 def _view3d_empty():
-    v = _mw().findChild(QtWidgets.QMdiArea)
+    v = _mdi_area()
     if v is None:
         raise LookupError("no 3D view area")
     g = v.mapToGlobal(QtCore.QPoint(int(v.width() * 0.08), int(v.height() * 0.88)))
@@ -545,14 +556,13 @@ def _view3d_empty():
 
 
 def _all_widgets(cls):
-    seen = []
+    """Widgets of class cls in the visible windows, the main window's first."""
+    seen = {}
     for top in [_mw(), *QtWidgets.QApplication.topLevelWidgets()]:
-        if not _alive(top) or not top.isVisible():
-            continue
-        for w in top.findChildren(cls):
-            if _alive(w) and w not in seen:
-                seen.append(w)
-    return seen
+        if _alive(top) and top.isVisible():
+            for w in widgets.below(top, cls):
+                seen.setdefault(id(w), w)
+    return list(seen.values())
 
 
 def _button(text):
@@ -603,7 +613,7 @@ def _tab_of(w):
             idx = tw.indexOf(node)
             if tw.currentIndex() == idx:
                 return None
-            bar = tw.tabBar()
+            bar = widgets.kids(tw, QtWidgets.QTabBar)[0]
             return lambda: _center(bar, bar.tabRect(idx))
         node = p
     return None
@@ -617,9 +627,8 @@ def _plain(text):
 
 def _toolbar_button(cmd):
     def f():
-        for b in _mw().findChildren(QtWidgets.QToolButton):
-            a = b.defaultAction() if _alive(b) and b.isVisible() else None
-            if a is not None and a.objectName() == cmd:
+        for b in widgets.below(_mw(), QtWidgets.QToolButton):
+            if b.isVisible() and any(a.objectName() == cmd for a in b.actions()):
                 return _center(b)
         raise LookupError(f"no visible toolbar button for {cmd}")
 
@@ -628,17 +637,21 @@ def _toolbar_button(cmd):
 
 def _toolbar_group(cmd):
     """(button, action) for a visible toolbar dropdown that holds cmd, else None."""
-    for b in _mw().findChildren(QtWidgets.QToolButton):
-        menu = b.menu() if _alive(b) and b.isVisible() else None
-        for a in menu.actions() if menu is not None else ():
-            if a.objectName() == cmd:
-                return b, a
+    for b in widgets.below(_mw(), QtWidgets.QToolButton):
+        for menu in widgets.kids(b, QtWidgets.QMenu) if b.isVisible() else ():
+            for a in menu.actions():
+                if a.objectName() == cmd:
+                    return b, a
     return None
+
+
+def _menu_bar():
+    return widgets.kids(_mw(), QtWidgets.QMenuBar)[0]
 
 
 def _menubar_item(text):
     def f():
-        bar = _mw().menuBar()
+        bar = _menu_bar()
         for a in bar.actions():
             if a.isVisible() and _plain(a.text()) == _plain(text):
                 return _center(bar, bar.actionGeometry(a))
@@ -653,7 +666,7 @@ def _view_item(text):
     def f():
         v, i = _find_view_item(text)
         v.scrollTo(i)
-        return _center(v.viewport(), v.visualRect(i))
+        return _center(_viewport(v), v.visualRect(i))
 
     return f
 
@@ -703,33 +716,45 @@ def _visible_widget(name):
 
 
 def _layout_neighbor(label):
-    """The widget laid out right of label in its form, grid or row layout, else None."""
+    """The widget laid out right of label in its form, grid or row layout, else None.
+
+    Told from the layout positions of the label's siblings: itemAt() and widget() would tie
+    the wrappers together (see widgets.below).
+    """
     parent = label.parentWidget()
-    layouts = (
-        [parent.layout(), *parent.findChildren(QtWidgets.QLayout)] if parent else []
-    )
-    for lay in layouts:
-        idx = lay.indexOf(label) if lay is not None else -1
+    if parent is None:
+        return None
+    siblings = widgets.kids(parent)
+    for lay in widgets.below(parent, QtWidgets.QLayout, through=QtWidgets.QLayout):
+        idx = lay.indexOf(label)
         if idx < 0:
             continue
-        item = None
-        if isinstance(lay, QtWidgets.QFormLayout):
-            row, _role = lay.getItemPosition(idx)
-            item = lay.itemAt(row, QtWidgets.QFormLayout.FieldRole)
-        elif isinstance(lay, QtWidgets.QGridLayout):
-            row, col, _rs, cs = lay.getItemPosition(idx)
-            item = lay.itemAtPosition(row, col + cs)
-        elif idx + 1 < lay.count():
-            item = lay.itemAt(idx + 1)
-        w = item.widget() if item is not None else None
-        if w is None and item is not None and item.layout() is not None:
-            inner = item.layout()
-            for k in range(inner.count()):
-                w = inner.itemAt(k).widget()
-                if w is not None:
-                    break
-        if w is not None:
-            return w
+        form = isinstance(lay, QtWidgets.QFormLayout)
+        grid = isinstance(lay, QtWidgets.QGridLayout)
+        at = lay.getItemPosition(idx) if form or grid else None
+
+        def beside(item):
+            i = lay.indexOf(item)
+            if i < 0:
+                return False
+            if form:
+                return lay.getItemPosition(i) == (
+                    at[0],
+                    QtWidgets.QFormLayout.FieldRole,
+                )
+            if grid:
+                row, col, rows, cols = lay.getItemPosition(i)
+                return row <= at[0] < row + rows and col <= at[1] + at[3] < col + cols
+            return i == idx + 1
+
+        for item in [*siblings, *widgets.kids(lay, QtWidgets.QLayout)]:
+            if not beside(item):
+                continue
+            if isinstance(item, QtWidgets.QWidget):
+                return item
+            inside = [w for w in siblings if item.indexOf(w) >= 0]
+            if inside:  # a nested row: its first widget
+                return min(inside, key=item.indexOf)
     return None
 
 
@@ -744,7 +769,7 @@ def _field_widget(name):
             return b
     for lab in _all_widgets(QtWidgets.QLabel):
         if lab.isVisible() and _plain(lab.text()) == key:
-            w = lab.buddy() or _layout_neighbor(lab)
+            w = _layout_neighbor(lab)
             if w is not None and w.isVisible():
                 return w
     raise LookupError(f"no visible field {name!r}")
@@ -755,6 +780,7 @@ def _graphics_view():
     view = gdoc.activeView() if gdoc else None
     if view is None or not hasattr(view, "graphicsView"):
         raise LookupError("no active 3D view")
+    # FreeCAD holds the graphics view's wrapper as long as the view lives
     return view, view.graphicsView().viewport()
 
 
@@ -776,7 +802,7 @@ def _screen_point(vp, px, py):
 def _zoom_out(view):
     cam = view.getCameraNode()
     if hasattr(cam, "height"):  # orthographic
-        cam.height.setValue(cam.height.getValue() * ZOOM_OUT)
+        cam.height.setValue(float(cam.height.getValue()) * ZOOM_OUT)
     else:
         view.zoomOut()
 
@@ -1131,7 +1157,7 @@ class Run:
         lab.setText("<br>".join(parts))
         lab.setFixedWidth(760)
         lab.adjustSize()
-        view = mw.findChild(QtWidgets.QMdiArea)
+        view = _mdi_area()
         if view is not None:
             p = view.mapTo(mw, QtCore.QPoint(0, 0))
             lab.move(p.x() + max(24, view.width() - lab.width() - 24), p.y() + 24)
@@ -1182,9 +1208,9 @@ class Run:
             QtWidgets.QApplication.processEvents()
 
         q = Queue(self, on_done=self._step_done)
-        q.add(0, lambda: setattr(self, "step_start", _gui_state()))
+        q.add(0, lambda: setattr(self, "step_start", _live_state()))
         for action in step.get("actions") or []:
-            q.add(0, lambda: setattr(self, "before", _gui_state()))
+            q.add(0, lambda: setattr(self, "before", _live_state()))
             q.add(0, lambda: setattr(self, "noop", False))
             q.defer(lambda sub, a=action: self._build_action(sub, a))
             q.defer(lambda sub, a=action, st=step: self._check_action(sub, a, st))
@@ -1197,9 +1223,16 @@ class Run:
         """After an action: it changed something, closed nothing by accident, logged no error."""
         kind = next(iter(action))
         before = self.before
+        looks = {"changed": 0}
+
+        def changed():
+            # two looks in a row: a hover hint that comes and goes is no effect
+            looks["changed"] = looks["changed"] + 1 if _live_state() != before else 0
+            return looks["changed"] >= 2
+
         if kind in EFFECT_ACTIONS and step.get("check", True) and not self.noop:
             q.poll(
-                lambda: _gui_state() != before,
+                changed,
                 SETTLE_MS,
                 lambda: self.error(
                     f"{_describe(action)}: nothing changed in FreeCAD "
@@ -1208,7 +1241,7 @@ class Run:
             )
 
         def lost():
-            after = _gui_state()
+            after = _live_state()
             expect = step.get("expect") or {}
             if kind not in ("key", "type"):
                 return
@@ -1241,7 +1274,7 @@ class Run:
         misses = {}
 
         def holds():
-            now = _gui_state()
+            now = _live_state()
             misses.clear()
             misses.update(_expect_misses(expect, start, now))
             return not misses
@@ -1643,7 +1676,7 @@ def _deferred(fn):
 
 def _menu_action(parts):
     """The QAction at the end of a menu path such as ["Part Design", "Create body"]."""
-    actions = _mw().menuBar().actions()
+    actions = _menu_bar().actions()
     for n, part in enumerate(parts):
         hit = next(
             (a for a in actions if a.isVisible() and _plain(a.text()) == _plain(part)),
@@ -1657,7 +1690,9 @@ def _menu_action(parts):
             if not hit.isEnabled():
                 raise LookupError(f"menu item {part!r} is disabled")
             return hit
-        menu = hit.menu()
+        owner = hit.parent()  # a menu owns its own action; menu() ties the wrappers
+        own = isinstance(owner, QtWidgets.QMenu) and hit not in owner.actions()
+        menu = owner if own else hit.menu()
         if menu is None:
             raise LookupError(f"{part!r} has no submenu")
         menu.aboutToShow.emit()  # menus that fill themselves when opened
@@ -1758,8 +1793,8 @@ def _direct_press(kind, arg, it, double):
             combo.hidePopup()
             widgets.set(combo, arg)
     elif isinstance(it, QtWidgets.QAbstractButton):
-        if isinstance(it, QtWidgets.QToolButton):
-            _no_code(it.defaultAction())
+        for action in it.actions():
+            _no_code(action)
         _deferred(it.click)
     else:  # a field: give it the keyboard
         it.setFocus(QtCore.Qt.MouseFocusReason)
@@ -1877,7 +1912,7 @@ _REPORT_PROBLEM = re.compile(r"Traceback|Exception|\bError\b")
 def _value(w):
     """A widget's value as text (with the text cursor and selection of text fields)."""
     if isinstance(w, QtWidgets.QAbstractSpinBox):
-        w = w.findChild(QtWidgets.QLineEdit) or w
+        w = next(iter(widgets.kids(w, QtWidgets.QLineEdit)), w)
     if isinstance(w, QtWidgets.QLineEdit):
         return f"{w.text()!r} cursor {w.cursorPosition()} sel {w.selectedText()!r}"
     if isinstance(w, (QtWidgets.QTextEdit, QtWidgets.QPlainTextEdit)):
@@ -1899,17 +1934,23 @@ def _name(w):
     return f"{type(w).__name__} {str(label)[:40]!r}"
 
 
-def _hint():
-    """FreeCAD's input hint (what the active tool expects next), if this version has one."""
-    for w in _mw().findChildren(QtWidgets.QLabel):
-        if w.metaObject().className() == "Gui::InputHintWidget" and w.isVisible():
+def _hint(under=None):
+    """FreeCAD's input hint (what the active tool expects next), if this version has one.
+
+    under: the main window's widgets, when the caller has walked them already."""
+    for w in widgets.below(_mw()) if under is None else under:
+        if (
+            isinstance(w, QtWidgets.QLabel)
+            and w.metaObject().className() == "Gui::InputHintWidget"
+            and w.isVisible()
+        ):
             text = QtGui.QTextDocumentFragment.fromHtml(w.text()).toPlainText()
             return " ".join(text.split()) or None
     return None
 
 
 def _report_text():
-    for w in _mw().findChildren(QtWidgets.QTextEdit):
+    for w in widgets.below(_mw(), QtWidgets.QTextEdit):
         if w.metaObject().className() == "Gui::DockWnd::ReportOutput":
             return w.toPlainText()
     return ""
@@ -1951,26 +1992,56 @@ def _expect_misses(expect, start, now):
     return miss
 
 
-def _gui_state():
-    """What FreeCAD shows and expects: hint, editor, panel, focus, inputs, undo, selection."""
+def _live_state():
+    """What the live checks compare: the GUI state, and the camera, the view on top, the tabs
+    shown and the open windows (a non-modal one, such as the toolbit selector, counts)."""
+    mw, gdoc = _mw(), FreeCADGui.ActiveDocument
+    under = widgets.below(mw)
+    camera = None
+    with contextlib.suppress(Exception):
+        camera = gdoc.ActiveView.getCamera() if gdoc else None
+    return dict(
+        _gui_state(under),
+        camera=camera,
+        view=[
+            w.windowTitle()
+            for w in under
+            if isinstance(w, QtWidgets.QMdiSubWindow)
+            and w.windowState() & QtCore.Qt.WindowActive
+        ],
+        tabs=[
+            w.tabText(w.currentIndex())
+            for w in under
+            if isinstance(w, QtWidgets.QTabBar) and w.isVisible() and w.count()
+        ],
+        windows=sorted(
+            w.windowTitle()
+            for w in QtWidgets.QApplication.topLevelWidgets()
+            if _alive(w) and w.isVisible() and w is not mw and w.windowTitle()
+        ),
+    )
+
+
+def _gui_state(under=None):
+    """What FreeCAD shows and expects: hint, editor, panel, focus, inputs, undo, selection.
+
+    under: the main window's widgets, when the caller has walked them already."""
     app = QtWidgets.QApplication
     modal, popup = app.activeModalWidget(), app.activePopupWidget()
     doc, gdoc = FreeCAD.ActiveDocument, FreeCADGui.ActiveDocument
     vp = gdoc.getInEdit() if gdoc else None
     edited = getattr(vp, "Object", None)
     focus = app.focusWidget()
-    roots = [r for r in (_mw(), modal) if r is not None]
+    under = widgets.below(_mw()) if under is None else under
     inputs = []
-    for root in roots:
-        for w in root.findChildren(QtWidgets.QWidget):
-            if (
-                isinstance(w, _INPUTS)
-                and _alive(w)
-                and w.isVisible()
-                and not isinstance(w.parentWidget(), QtWidgets.QAbstractSpinBox)
-                and (not isinstance(w, QtWidgets.QAbstractButton) or w.isCheckable())
-            ):
-                inputs.append(f"{_name(w)} = {_value(w)}")
+    for w in [*under, *(widgets.below(modal) if modal is not None else ())]:
+        if (
+            isinstance(w, _INPUTS)
+            and w.isVisible()
+            and not isinstance(w.parentWidget(), QtWidgets.QAbstractSpinBox)
+            and (not isinstance(w, QtWidgets.QAbstractButton) or w.isCheckable())
+        ):
+            inputs.append(f"{_name(w)} = {_value(w)}")
     sel = [
         f"{s.ObjectName}.{sub}" if sub else s.ObjectName
         for s in FreeCADGui.Selection.getSelectionEx()
@@ -1978,7 +2049,7 @@ def _gui_state():
     ]
     undo = list(getattr(doc, "UndoNames", []) or []) if doc else []
     return {
-        "hint": _hint(),
+        "hint": _hint(under),
         "workbench": FreeCADGui.activeWorkbench().name(),
         "document": doc.Name if doc else None,
         "in_edit": edited.Name if edited is not None else None,
@@ -1997,7 +2068,7 @@ def _gui_state():
 
 def _remove_captions():
     mw = _mw()
-    for lab in mw.findChildren(QtWidgets.QLabel, CAPTION_NAME):
+    for lab in widgets.below(mw, QtWidgets.QLabel, CAPTION_NAME):
         if _alive(lab):
             lab.hide()
             lab.setParent(None)

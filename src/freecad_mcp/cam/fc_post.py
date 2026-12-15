@@ -237,6 +237,20 @@ class _DialogWatcher:
             except ImportError:
                 return True
 
+    def _below(self, root, cls):
+        """Widgets of class cls below root, in tree order.
+
+        Not findChildren(): PySide makes what it returns a child of root's wrapper (see
+        guidriver.widgets.below).
+        """
+        out = []
+        for c in root.children():
+            if isinstance(c, self._qw.QWidget) and self._valid(c):
+                if isinstance(c, cls):
+                    out.append(c)
+                out.extend(self._below(c, cls))
+        return out
+
     def _describe(self, w):
         qw = self._qw
         info = {
@@ -248,16 +262,16 @@ class _DialogWatcher:
             info["text"] = w.text()
             if w.informativeText():
                 info["informative_text"] = w.informativeText()
-        labels = [lb.text()[:200] for lb in w.findChildren(qw.QLabel) if lb.text()]
+        labels = [lb.text()[:200] for lb in self._below(w, qw.QLabel) if lb.text()]
         if labels:
             info["labels"] = labels[:10]
         boxes = {}
-        for i, cb in enumerate(w.findChildren(qw.QCheckBox)):
+        for i, cb in enumerate(self._below(w, qw.QCheckBox)):
             boxes[cb.text() or cb.objectName() or f"checkbox{i}"] = cb.isChecked()
         if boxes:
             info["checkboxes"] = boxes
         info["buttons"] = [
-            b.text() for b in w.findChildren(qw.QPushButton) if b.isVisible()
+            b.text() for b in self._below(w, qw.QPushButton) if b.isVisible()
         ]
         return info
 
@@ -279,7 +293,7 @@ class _DialogWatcher:
         else:
             buttons = [
                 (b, bb.buttonRole(b))
-                for bb in w.findChildren(qw.QDialogButtonBox)
+                for bb in self._below(w, qw.QDialogButtonBox)
                 for b in bb.buttons()
             ]
         for role in roles:
@@ -287,7 +301,7 @@ class _DialogWatcher:
                 if r == role and b.isEnabled():
                     return b
         if accept:
-            for b in w.findChildren(qw.QPushButton):
+            for b in self._below(w, qw.QPushButton):
                 if b.isDefault() and b.isEnabled():
                     return b
         return None
@@ -298,9 +312,9 @@ class _DialogWatcher:
         parts += [info.get("text", ""), info.get("informative_text", "")]
         parts += info.get("labels", []) + info.get("buttons", [])
         parts += list(info.get("checkboxes", {}))
-        for cb in w.findChildren(qw.QComboBox):
+        for cb in self._below(w, qw.QComboBox):
             parts += [cb.itemText(i) for i in range(min(cb.count(), 200))]
-        for lw in w.findChildren(qw.QListWidget):
+        for lw in self._below(w, qw.QListWidget):
             parts += [lw.item(i).text() for i in range(min(lw.count(), 200))]
         return "\n".join(str(p) for p in parts if p)
 

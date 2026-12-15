@@ -14,7 +14,7 @@ import re
 
 import FreeCAD
 import FreeCADGui
-from PySide import QtWidgets
+from PySide import QtCore, QtWidgets
 
 _ERR = re.compile(
     r"Traceback|Error|Exception|<class '.*Error'>|Segmentation|pyException", re.I
@@ -22,11 +22,26 @@ _ERR = re.compile(
 _WARN = re.compile(r"Warning|WARNING", re.I)
 
 
+def _below(root, cls=QtWidgets.QWidget):
+    """Widgets of class cls below root, in tree order.
+
+    Not findChildren(): PySide makes what it returns a child of root's wrapper, which then
+    keeps a closed panel's form wrapper in shiboken's map (see guidriver.widgets.below).
+    """
+    out = []
+    for c in root.children():
+        if isinstance(c, QtWidgets.QWidget) and _alive(c):
+            if isinstance(c, cls):
+                out.append(c)
+            out.extend(_below(c, cls))
+    return out
+
+
 def _report_text():
     """Plain text of the Report view (the QTextEdit that holds the console log)."""
     mw = FreeCADGui.getMainWindow()
     best = ""
-    for w in mw.findChildren(QtWidgets.QTextEdit):
+    for w in _below(mw, QtWidgets.QTextEdit):
         if w.objectName() in ("Report view", "ReportOutput") or "Report" in (
             w.parentWidget().windowTitle() if w.parentWidget() else ""
         ):
@@ -78,13 +93,10 @@ def _task_panel():
             info["in_edit"] = {"name": vp.Object.Name, "label": vp.Object.Label}
     if info["open"]:
         mw = FreeCADGui.getMainWindow()
-        for tv in mw.findChildren(QtWidgets.QWidget):
-            if _alive(tv) and tv.metaObject().className() == "Gui::TaskView::TaskView":
-                for box in tv.findChildren(QtWidgets.QWidget):
-                    if (
-                        _alive(box)
-                        and box.metaObject().className() == "Gui::TaskView::TaskBox"
-                    ):
+        for tv in _below(mw):
+            if tv.metaObject().className() == "Gui::TaskView::TaskView":
+                for box in _below(tv):
+                    if box.metaObject().className() == "Gui::TaskView::TaskBox":
                         t = box.windowTitle() or box.property("title") or ""
                         if t:
                             info["titles"].append(str(t))
@@ -117,8 +129,14 @@ def gui_health(include_report=True):
                 "invalid": [o.Label for o in doc.Objects if "Invalid" in o.State][:20],
             }
         )
-    mdi = mw.findChild(QtWidgets.QMdiArea)
-    sub = mdi.activeSubWindow() if mdi else None
+    sub = next(
+        (
+            w
+            for w in _below(mw, QtWidgets.QMdiSubWindow)
+            if w.windowState() & QtCore.Qt.WindowActive
+        ),
+        None,
+    )
     import Path
 
     out = {
@@ -182,12 +200,10 @@ def _click_task_button(names):
     """Press a visible task-panel button (Cancel/Close) like a user would."""
     QtWidgets.QApplication.processEvents()
     mw = FreeCADGui.getMainWindow()
-    for tv in mw.findChildren(QtWidgets.QWidget):
-        if not _alive(tv) or tv.metaObject().className() != "Gui::TaskView::TaskView":
+    for tv in _below(mw):
+        if tv.metaObject().className() != "Gui::TaskView::TaskView":
             continue
-        for b in tv.findChildren(QtWidgets.QPushButton):
-            if not _alive(b):
-                continue
+        for b in _below(tv, QtWidgets.QPushButton):
             label = b.text().replace("&", "")
             if b.isVisible() and b.isEnabled() and label in names:
                 b.click()

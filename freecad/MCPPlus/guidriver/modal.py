@@ -55,12 +55,11 @@ def _matches(m, d, w):
 
 
 def find_button(w, text):
-    for b in w.findChildren(QtWidgets.QAbstractButton):
+    buttons = W.below(w, QtWidgets.QAbstractButton)
+    for b in buttons:
         if b.text().replace("&", "").lower() == text.lower() and b.isVisible():
             return b
-    raise ValueError(
-        f"no button '{text}' in {[b.text() for b in w.findChildren(QtWidgets.QAbstractButton)]}"
-    )
+    raise ValueError(f"no button '{text}' in {[b.text() for b in buttons]}")
 
 
 def perform(w, action):

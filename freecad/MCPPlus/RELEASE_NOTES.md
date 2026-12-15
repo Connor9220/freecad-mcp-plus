@@ -1,5 +1,25 @@
 # MCP+ Release Notes
 
+## Version 0.8.1 (2026-12-15)
+
+### Fixed
+
+- A long `gui_steps` run could stop partway with "already deleted" or "'QWidget' object has no
+  attribute ..." when it opened a Python task panel again (seen with CAM's Tool Controller editor
+  and Profile). The way the GUI tools (`gui_steps`, `gui_panel`, `gui_health`, ...) searched for
+  widgets made PySide keep a closed panel's wrappers, and the next panel could get the old ones.
+  They now walk the widget tree in a way that leaves the wrappers alone.
+- `gui_steps`: a sketch point outside the view no longer fails with a Coin argument error when
+  the view zooms out to reach it.
+
+### Changed
+
+- The live checks also see the camera, the view on top, the tab shown and non-modal windows
+  (such as the toolbit selector), and a change must still be there 100 ms later, so a hover hint
+  that comes and goes doesn't count.
+- A field named by its label is the widget next to that label in the layout. The label's buddy
+  is no longer looked at.
+
 ## Version 0.8.0 (2026-12-14)
 
 ### Added

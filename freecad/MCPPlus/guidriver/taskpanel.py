@@ -41,12 +41,9 @@ def _on_screen(p):
 
 def task_view():
     mw = FreeCADGui.getMainWindow()
-    for w in mw.findChildren(QtWidgets.QWidget):
-        try:
-            if W.qt_class(w) == "Gui::TaskView::TaskView":
-                return w
-        except RuntimeError:  # wrapper outlived its C++ widget (a dialog just closed)
-            continue
+    for w in W.below(mw):
+        if W.qt_class(w) == "Gui::TaskView::TaskView":
+            return w
     return None
 
 
@@ -174,14 +171,7 @@ class Panel:
             "yes": QtWidgets.QDialogButtonBox.Yes,
             "no": QtWidgets.QDialogButtonBox.No,
         }[which]
-        boxes = []
-        for b in tv.findChildren(QtWidgets.QDialogButtonBox) if tv else []:
-            try:
-                if W.alive(b) and b.isVisible():
-                    boxes.append(b)
-            except RuntimeError:  # wrapper outlived its C++ widget
-                continue
-        btn = next((b.button(role) for b in boxes if b.button(role) is not None), None)
+        btn = W.standard_button(tv, role) if tv else None
         if btn is None:
             raise RuntimeError(f"no visible '{which}' button in the task view")
         name = self.obj.Name if self.obj else None

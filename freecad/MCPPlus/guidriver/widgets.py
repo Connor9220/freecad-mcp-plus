@@ -21,9 +21,41 @@ SKIP_PREFIXES = ("qt_", "qt_spinbox")
 
 
 def alive(w):
-    """False for a wrapper whose C++ widget is gone. Walking every widget as
-    QWidget leaves such wrappers behind once a dialog closes."""
+    """False for a wrapper whose C++ widget is gone."""
     return shiboken.isValid(w)
+
+
+def kids(w, cls=QtWidgets.QWidget):
+    """w's own children of class cls."""
+    return [c for c in w.children() if isinstance(c, cls) and alive(c)]
+
+
+def below(root, cls=QtWidgets.QWidget, name=None, through=QtWidgets.QWidget):
+    """Objects of class cls (called name, if given) below root, in tree order.
+
+    Use this and kids(), never findChildren(), findChild(), layout(), tabBar(), viewport(),
+    buddy() and the like: PySide makes what those return a child of the wrapper they were
+    called on. The main window's wrapper then keeps a closed panel's form wrapper in
+    shiboken's map, and the next form at that address gets the dead one ("already deleted").
+    And when a wrapper is freed, its children read as deleted while their widgets live.
+    children() and parentWidget() leave the wrappers alone. Only objects of class through
+    are searched: a widget's parent is always a widget.
+    """
+    out = []
+    for c in kids(root, through):
+        if isinstance(c, cls) and (name is None or c.objectName() == name):
+            out.append(c)
+        out.extend(below(c, cls, name, through))
+    return out
+
+
+def standard_button(root, which):
+    """The visible standard button (QDialogButtonBox.Ok, ...) of a button box below root."""
+    for box in below(root, QtWidgets.QDialogButtonBox):
+        for b in box.buttons() if box.isVisible() else ():
+            if box.standardButton(b) == which:
+                return b
+    return None
 
 
 def qt_class(w):
@@ -162,11 +194,8 @@ def describe(w, root, full=False, labels=False):
 def children(root):
     """Named, value-bearing child widgets of root, in tree order."""
     out = []
-    for w in root.findChildren(QtWidgets.QWidget):
-        try:
-            n = w.objectName()
-        except RuntimeError:  # C++ widget deleted (panel rebuilt part of its form)
-            continue
+    for w in below(root):
+        n = w.objectName()
         if not n or n.startswith(SKIP_PREFIXES):
             continue
         out.append(w)
@@ -176,7 +205,7 @@ def children(root):
 def find(root, name):
     if root.objectName() == name:
         return root
-    hits = [w for w in root.findChildren(QtWidgets.QWidget, name)]
+    hits = below(root, name=name)
     return hits[0] if hits else None
 
 
@@ -254,7 +283,7 @@ def clear_expression(w):
     icon = next(
         (
             l
-            for l in w.findChildren(QtWidgets.QLabel)
+            for l in below(w, QtWidgets.QLabel)
             if l.toolTip().startswith("Expression") and l.isVisible()
         ),
         None,
@@ -272,8 +301,7 @@ def clear_expression(w):
     )
     if box is None:
         raise RuntimeError(f"{w.objectName()}: formula dialog did not open")
-    bb = box.findChild(QtWidgets.QDialogButtonBox)
-    bb.button(QtWidgets.QDialogButtonBox.Reset).click()
+    standard_button(box, QtWidgets.QDialogButtonBox.Reset).click()
     for _ in range(5):
         QtWidgets.QApplication.processEvents()
     return expression_of(w)
@@ -315,7 +343,7 @@ def set(w, value, typed=False, clear_expression_first=False):
         w.editingFinished.emit()
     elif isinstance(w, QtWidgets.QAbstractSpinBox):
         if typed:
-            le = w.findChild(QtWidgets.QLineEdit)
+            le = kids(w, QtWidgets.QLineEdit)[0]
             le.selectAll()
             le.setText(str(value))
             w.editingFinished.emit()
@@ -357,7 +385,7 @@ def select_items(view, labels, clear=True):
             texts = [it.text()]
             iw = view.itemWidget(it)
             if iw is not None:
-                texts += [c.text() for c in iw.findChildren(QtWidgets.QLabel)]
+                texts += [c.text() for c in below(iw, QtWidgets.QLabel)]
             if any(lab == t or lab in t for t in texts):
                 hits.append((it, " | ".join(t for t in texts if t)))
         if not hits:

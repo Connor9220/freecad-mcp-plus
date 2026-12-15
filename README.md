@@ -40,6 +40,26 @@ The rest of this README is adapted from the original server's documentation.
 
 ## What's new
 
+### 0.8.1 (2026-12-15)
+
+#### Fixed
+
+- A long `gui_steps` run could stop partway with "already deleted" or "'QWidget' object has no
+  attribute ..." when it opened a Python task panel again (seen with CAM's Tool Controller editor
+  and Profile). The way the GUI tools (`gui_steps`, `gui_panel`, `gui_health`, ...) searched for
+  widgets made PySide keep a closed panel's wrappers, and the next panel could get the old ones.
+  They now walk the widget tree in a way that leaves the wrappers alone.
+- `gui_steps`: a sketch point outside the view no longer fails with a Coin argument error when
+  the view zooms out to reach it.
+
+#### Changed
+
+- The live checks also see the camera, the view on top, the tab shown and non-modal windows
+  (such as the toolbit selector), and a change must still be there 100 ms later, so a hover hint
+  that comes and goes doesn't count.
+- A field named by its label is the widget next to that label in the layout. The label's buddy
+  is no longer looked at.
+
 ### 0.8.0 (2026-12-14)
 
 #### Added
@@ -66,26 +86,6 @@ The rest of this README is adapted from the original server's documentation.
 #### Removed
 
 - `cam_record_demo`: `gui_steps` with `record` replaces it.
-
-### 0.7.4 (2026-12-14)
-
-#### Fixed
-
-- Socket mode (`FREECAD_MODE=socket`): a run longer than 30 s no longer leaves the connection one
-  answer behind, which made every later call fail ("up but not responding") until the bridge was
-  restarted. Runs wait their own time, and a request given up on closes the connection; the next
-  call connects again.
-- Socket mode: the first call after FreeCAD restarts connects again instead of failing. Calls that
-  arrive together share one new connection, and a call waiting behind one that failed gets a
-  "Connection lost" error, not an internal one.
-- Stopping the bridge while a client is connected no longer prints a "Task was destroyed but it is
-  pending" traceback, even when it is stopped twice.
-- **MCP+ Bridge Status** also says whether the bridge is busy and for how long, how many requests
-  wait, and any dialog or approval a run waits on. (A run that keeps FreeCAD busy the whole time
-  holds the menu too; Bridge Status answers once FreeCAD is free again.)
-- Refusing a **Listen on** address that wasn't accepted now says how to accept it without the GUI
-  (the `AcceptedListenAddresses` preference).
-- The Addon Manager shows the README's robot logo, and every feature name in bold.
 
 Older versions: [CHANGELOG.md](https://github.com/Connor9220/freecad-mcp-plus/blob/main/CHANGELOG.md).
 
@@ -160,12 +160,13 @@ repository's **Security** tab) rather than a public issue. See [SECURITY.md](SEC
 
 - [MCP+](#mcp)
   - [What's new](#whats-new)
+    - [0.8.1 (2026-12-15)](#081-2026-12-15)
+      - [Fixed](#fixed)
+      - [Changed](#changed)
     - [0.8.0 (2026-12-14)](#080-2026-12-14)
       - [Added](#added)
-      - [Changed](#changed)
+      - [Changed](#changed-1)
       - [Removed](#removed)
-    - [0.7.4 (2026-12-14)](#074-2026-12-14)
-      - [Fixed](#fixed)
   - [Security and your data](#security-and-your-data)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)

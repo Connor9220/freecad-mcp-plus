@@ -103,11 +103,11 @@ def toolbit_selector(numbers, library):
     def do(w):
         combo = next(
             c
-            for c in w.findChildren(QtWidgets.QComboBox)
+            for c in W.below(w, QtWidgets.QComboBox)
             if c.isVisible() and c.findText(library) >= 0
         )
         W.set(combo, library)
-        view = next(l for l in w.findChildren(QtWidgets.QListWidget) if l.isVisible())
+        view = next(l for l in W.below(w, QtWidgets.QListWidget) if l.isVisible())
         view.clearSelection()
         for n in numbers:
             _select_numbered(view, n)
@@ -135,11 +135,7 @@ def _select_numbered(view, number):
         it = view.item(i)
         iw = view.itemWidget(it)
         labels = (
-            [
-                _strip_tags(c.text())
-                for c in iw.findChildren(QtWidgets.QLabel)
-                if c.text()
-            ]
+            [_strip_tags(c.text()) for c in W.below(iw, QtWidgets.QLabel) if c.text()]
             if iw
             else []
         )
@@ -155,7 +151,7 @@ def nibblerbot_post(dust=None, show_editor=False, upload=False):
 
     def do_dust(w):
         if dust is not None:
-            for cb, state in zip(w.findChildren(QtWidgets.QCheckBox), dust):
+            for cb, state in zip(W.below(w, QtWidgets.QCheckBox), dust):
                 W.set(cb, state)
         w.accept()
 
@@ -204,7 +200,7 @@ def stock_material(uuid_or_name):
 
 
 def _button_by_tooltip(w, tip):
-    for b in w.findChildren(QtWidgets.QAbstractButton):
+    for b in W.below(w, QtWidgets.QAbstractButton):
         if b.toolTip() == tip and b.isVisible():
             return b
     raise ValueError(f"no visible button with tooltip '{tip}'")
