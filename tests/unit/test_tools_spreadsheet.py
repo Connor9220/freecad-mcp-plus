@@ -840,7 +840,7 @@ class TestSpreadsheetTools:
             None.
 
         Example:
-            result = await import_csv(spreadsheet_name="Data", file_path="/tmp/data.csv")
+            result = await import_csv(spreadsheet_name="Data", file_path="/fake/data.csv")
             assert result["rows_imported"] == 10
         """
         mock_bridge.execute_python = AsyncMock(
@@ -859,7 +859,7 @@ class TestSpreadsheetTools:
         )
 
         import_csv = register_tools["spreadsheet_import_csv"]
-        result = await import_csv(spreadsheet_name="Data", file_path="/tmp/data.csv")
+        result = await import_csv(spreadsheet_name="Data", file_path="/fake/data.csv")
 
         assert result["success"] is True
         assert result["rows_imported"] == 10
@@ -886,7 +886,7 @@ class TestSpreadsheetTools:
 
         Example:
             result = await import_csv(
-                spreadsheet_name="Data", file_path="/tmp/data.tsv",
+                spreadsheet_name="Data", file_path="/fake/data.tsv",
                 delimiter="\\t", start_cell="C3"
             )
             assert result["start_cell"] == "C3"
@@ -909,7 +909,7 @@ class TestSpreadsheetTools:
         import_csv = register_tools["spreadsheet_import_csv"]
         result = await import_csv(
             spreadsheet_name="Data",
-            file_path="/tmp/data.tsv",
+            file_path="/fake/data.tsv",
             delimiter="\t",
             start_cell="C3",
         )
@@ -941,7 +941,7 @@ class TestSpreadsheetTools:
             None.
 
         Example:
-            result = await export_csv(spreadsheet_name="Data", file_path="/tmp/output.csv")
+            result = await export_csv(spreadsheet_name="Data", file_path="/fake/output.csv")
             assert result["rows_exported"] == 15
         """
         mock_bridge.execute_python = AsyncMock(
@@ -949,7 +949,7 @@ class TestSpreadsheetTools:
                 success=True,
                 result={
                     "success": True,
-                    "file_path": "/tmp/output.csv",
+                    "file_path": "/fake/output.csv",
                     "rows_exported": 15,
                 },
                 stdout="",
@@ -959,10 +959,10 @@ class TestSpreadsheetTools:
         )
 
         export_csv = register_tools["spreadsheet_export_csv"]
-        result = await export_csv(spreadsheet_name="Data", file_path="/tmp/output.csv")
+        result = await export_csv(spreadsheet_name="Data", file_path="/fake/output.csv")
 
         assert result["success"] is True
-        assert result["file_path"] == "/tmp/output.csv"
+        assert result["file_path"] == "/fake/output.csv"
         assert result["rows_exported"] == 15
 
     @pytest.mark.asyncio
@@ -985,7 +985,7 @@ class TestSpreadsheetTools:
             None.
 
         Example:
-            result = await export_csv(spreadsheet_name="Empty", file_path="/tmp/empty.csv")
+            result = await export_csv(spreadsheet_name="Empty", file_path="/fake/empty.csv")
             assert result["rows_exported"] == 0
         """
         mock_bridge.execute_python = AsyncMock(
@@ -993,7 +993,7 @@ class TestSpreadsheetTools:
                 success=True,
                 result={
                     "success": True,
-                    "file_path": "/tmp/empty.csv",
+                    "file_path": "/fake/empty.csv",
                     "rows_exported": 0,
                 },
                 stdout="",
@@ -1003,7 +1003,7 @@ class TestSpreadsheetTools:
         )
 
         export_csv = register_tools["spreadsheet_export_csv"]
-        result = await export_csv(spreadsheet_name="Empty", file_path="/tmp/empty.csv")
+        result = await export_csv(spreadsheet_name="Empty", file_path="/fake/empty.csv")
 
         assert result["success"] is True
         assert result["rows_exported"] == 0

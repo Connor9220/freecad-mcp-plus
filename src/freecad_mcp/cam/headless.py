@@ -29,7 +29,7 @@ import os
 import re
 import shutil
 import signal
-import subprocess
+import subprocess  # nosec B404
 import tempfile
 import time
 from pathlib import Path
@@ -77,7 +77,7 @@ def _kill_group(proc: subprocess.Popen[str]) -> None:
         with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(proc.pid, signal.SIGKILL)
     elif proc.poll() is None:
-        subprocess.run(  # noqa: S603 - fixed argv, no shell
+        subprocess.run(  # noqa: S603 - fixed argv, no shell  # nosec B603, B607
             ["taskkill", "/F", "/T", "/PID", str(proc.pid)],  # noqa: S607 - Windows' own tool
             capture_output=True,
             check=False,
@@ -114,7 +114,7 @@ def run_process(
             | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
         }
     t0 = time.monotonic()
-    proc = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
+    proc = subprocess.Popen(  # noqa: S603 - fixed argv, no shell  # nosec B603
         cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, text=True, errors="replace", **spawn,
     )  # fmt: skip

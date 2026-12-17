@@ -20,7 +20,7 @@ cov:
 quick:
     uv run pytest {{project_root}}/tests/unit -m "not slow"
 
-# Run only integration tests (requires running FreeCAD Robust MCP Bridge)
+# Run only integration tests (requires running MCP+ bridge)
 integration:
     uv run pytest {{project_root}}/tests/integration -v
 
@@ -96,7 +96,7 @@ integration-freecad-auto:
     if curl -s --connect-timeout 1 --max-time 1 http://localhost:9875 > /dev/null 2>&1; then
         # Try to ping - if it responds, there's a healthy bridge already running
         if uv run python -c "import socket; socket.setdefaulttimeout(2); import xmlrpc.client; print(xmlrpc.client.ServerProxy('http://localhost:9875').ping())" 2>/dev/null | grep -q "pong"; then
-            echo "ERROR: A FreeCAD Robust MCP Bridge is already running on port 9875."
+            echo "ERROR: An MCP+ bridge is already running on port 9875."
             echo ""
             echo "Options:"
             echo "  1. Use 'just testing::integration' to run tests against the existing bridge"
@@ -123,7 +123,7 @@ integration-freecad-auto:
     just freecad::run-headless 2>"$FREECAD_LOG" &
 
     # Give FreeCAD time to start the XML-RPC server
-    echo "Waiting for FreeCAD Robust MCP Bridge to start..."
+    echo "Waiting for MCP+ bridge to start..."
     sleep 5
 
     # Check if the bridge is ready (verify XML-RPC ping, not just port open)
@@ -132,7 +132,7 @@ integration-freecad-auto:
     while ! uv run python -c "import socket; socket.setdefaulttimeout(2); import xmlrpc.client; print(xmlrpc.client.ServerProxy('http://localhost:9875').ping())" 2>/dev/null | grep -q "pong"; do
         RETRY_COUNT=$((RETRY_COUNT + 1))
         if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
-            echo "ERROR: FreeCAD Robust MCP Bridge did not start within timeout"
+            echo "ERROR: MCP+ bridge did not start within timeout"
             echo "Check log file for details: $FREECAD_LOG"
             if [ -f "$FREECAD_LOG" ]; then
                 echo "--- Last 20 lines of log ---"
@@ -144,7 +144,7 @@ integration-freecad-auto:
         sleep 1
     done
 
-    echo "FreeCAD Robust MCP Bridge is ready!"
+    echo "MCP+ bridge is ready!"
     echo ""
 
     # Run integration tests
@@ -180,16 +180,12 @@ just-runtime:
 just-all:
     uv run pytest {{project_root}}/tests/just_commands -v
 
-# Run just command release tests (tests release commands with cleanup)
-just-release:
-    uv run pytest {{project_root}}/tests/just_commands -m "just_release" -v
-
 # =============================================================================
 # Release Testing (Comprehensive Pre-Release Validation)
 # =============================================================================
 
 # Run all tests required before a release can be created
-# This includes: unit tests, headless integration, GUI integration, Docker, and just commands
+# This includes: unit tests, headless integration, GUI integration, and just commands
 # All tests must pass for a release to proceed.
 release-test:
     #!/usr/bin/env bash
@@ -218,7 +214,7 @@ release-test:
     # Kill any existing FreeCAD / bridge before we start.  The user may have
     # FreeCAD running with auto-start preferences, or a previous test run may
     # have left a lingering process.  Without this, Step 2 immediately fails
-    # with "A FreeCAD Robust MCP Bridge is already running on port 9875."
+    # with "An MCP+ bridge is already running on port 9875."
     if is_port_in_use 9875 || is_port_in_use 9876 || pgrep -i "freecad" > /dev/null 2>&1; then
         echo "Existing FreeCAD / bridge detected — stopping before release tests..."
         graceful_kill_bridge_ports
@@ -243,7 +239,7 @@ release-test:
     # Step 1: Unit Tests with Coverage
     # -------------------------------------------------------------------------
     echo "============================================================"
-    echo "  Step 1/5: Unit Tests with Coverage"
+    echo "  Step 1/4: Unit Tests with Coverage"
     echo "============================================================"
     echo ""
 
@@ -261,7 +257,7 @@ release-test:
     # Step 2: Headless Integration Tests
     # -------------------------------------------------------------------------
     echo "============================================================"
-    echo "  Step 2/5: Headless Integration Tests"
+    echo "  Step 2/4: Headless Integration Tests"
     echo "============================================================"
     echo ""
 
@@ -281,7 +277,7 @@ release-test:
     # Step 3: GUI Integration Tests
     # -------------------------------------------------------------------------
     echo "============================================================"
-    echo "  Step 3/5: GUI Integration Tests"
+    echo "  Step 3/4: GUI Integration Tests"
     echo "============================================================"
     echo ""
 
@@ -298,30 +294,10 @@ release-test:
     wait_between_steps
 
     # -------------------------------------------------------------------------
-    # Step 4: Docker Integration Test
+    # Step 4: Just Command Tests
     # -------------------------------------------------------------------------
     echo "============================================================"
-    echo "  Step 4/5: Docker Integration Test"
-    echo "============================================================"
-    echo ""
-
-    if just docker::test; then
-        echo ""
-        echo "✓ Docker integration test passed"
-    else
-        echo ""
-        echo "✗ Docker integration test FAILED"
-        record_failure "Docker integration test" "just docker::test"
-    fi
-    echo ""
-
-    wait_between_steps
-
-    # -------------------------------------------------------------------------
-    # Step 5: Just Command Tests
-    # -------------------------------------------------------------------------
-    echo "============================================================"
-    echo "  Step 5/5: Just Command Tests"
+    echo "  Step 4/4: Just Command Tests"
     echo "============================================================"
     echo ""
 
@@ -350,41 +326,16 @@ release-test:
         echo "  NEXT STEPS FOR RELEASE"
         echo "============================================================"
         echo ""
-        echo "1. UPDATE RELEASE NOTES (for each component you're releasing):"
+        echo "MCP+ ships as one release with one tag, vX.Y.Z:"
         echo ""
-        echo "   Edit the RELEASE_NOTES.md file for each component:"
-        echo "     - MCP Server:  src/freecad_mcp/RELEASE_NOTES.md"
-        echo "     - Workbench:   freecad/MCPPlus/RELEASE_NOTES.md"
-        echo ""
-        echo "   Add a new version section at the top:"
+        echo "1. Put the version's notes at the top of freecad/MCPPlus/RELEASE_NOTES.md:"
         echo "     ## Version X.Y.Z (YYYY-MM-DD)"
-        echo "     ### Added"
-        echo "     - New feature description"
-        echo "     ### Changed"
-        echo "     - Change description"
-        echo "     ### Fixed"
-        echo "     - Bug fix description"
-        echo ""
-        echo "   Tip: Use 'just release::draft-notes <component>' to generate draft notes"
-        echo "   from git commits since the last release."
-        echo ""
-        echo "2. BUMP VERSIONS (for workbench only - MCP server auto-bumps from tag):"
-        echo ""
-        echo "   just release::bump-workbench <version>"
-        echo ""
-        echo "3. COMMIT AND PUSH your RELEASE_NOTES.md and version bump changes"
-        echo ""
-        echo "⚠️  IMPORTANT: Manually verify that ALL version numbers in the repo have been"
-        echo "   updated. Not all versions are automatically handled by the bump command."
-        echo "   Search the repo for the old version number to find any that were missed."
-        echo ""
-        echo "4. CREATE RELEASE TAGS:"
-        echo ""
-        echo "   just release::tag-mcp-server <version>"
-        echo "   just release::tag-workbench <version>"
-        echo ""
-        echo "NOTE: The MCP server version is determined by the git tag, so no bump needed."
-        echo "NOTE: Release workflows extract notes from each component's RELEASE_NOTES.md."
+        echo "   and copy that section into CHANGELOG.md and the README's What's new."
+        echo "2. Bump the version and date in package.xml (both places) and"
+        echo "   __version__ in freecad/MCPPlus/freecad_mcp_bridge/__init__.py."
+        echo "3. Commit on dev, then fast-forward main to dev and push both."
+        echo "4. Tag main as vX.Y.Z (\"MCP+ vX.Y.Z\"), push the tag, and create the"
+        echo "   GitHub release \"MCP+ vX.Y.Z\" from the notes, marked Latest."
     else
         echo "✗ SOME TESTS FAILED - Cannot proceed with release"
         echo ""
@@ -440,7 +391,7 @@ integration-headless-release:
 
     # Check for existing FreeCAD
     if is_bridge_running; then
-        echo "ERROR: A FreeCAD Robust MCP Bridge is already running on port 9875."
+        echo "ERROR: An MCP+ bridge is already running on port 9875."
         echo ""
         echo "For release testing, we need to start FreeCAD fresh."
         echo "Please stop the existing FreeCAD instance and try again."
@@ -463,13 +414,13 @@ integration-headless-release:
     just freecad::run-headless 2>"$FREECAD_LOG" &
 
     # Wait for bridge to be ready
-    echo "Waiting for FreeCAD Robust MCP Bridge to start..."
+    echo "Waiting for MCP+ bridge to start..."
     MAX_RETRIES=60
     RETRY_COUNT=0
     while ! is_bridge_running; do
         RETRY_COUNT=$((RETRY_COUNT + 1))
         if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
-            echo "ERROR: FreeCAD Robust MCP Bridge did not start within timeout"
+            echo "ERROR: MCP+ bridge did not start within timeout"
             if [ -f "$FREECAD_LOG" ]; then
                 echo "--- Last 20 lines of log ---"
                 tail -20 "$FREECAD_LOG"
@@ -482,7 +433,7 @@ integration-headless-release:
         sleep 1
     done
 
-    echo "FreeCAD Robust MCP Bridge is ready! (headless mode)"
+    echo "MCP+ bridge is ready! (headless mode)"
     echo ""
 
     # Run integration tests (excluding standalone tests that require GUI mode)
@@ -528,7 +479,7 @@ integration-gui-release:
 
     # Check for existing FreeCAD
     if is_bridge_running; then
-        echo "ERROR: A FreeCAD Robust MCP Bridge is already running on port 9875."
+        echo "ERROR: An MCP+ bridge is already running on port 9875."
         echo ""
         echo "For release testing, we need to start FreeCAD fresh."
         echo "Please stop the existing FreeCAD instance and try again."
@@ -553,13 +504,13 @@ integration-gui-release:
     just freecad::run-gui 2>"$FREECAD_LOG" || true
 
     # Wait for bridge to be ready (GUI takes longer to start)
-    echo "Waiting for FreeCAD Robust MCP Bridge to start (GUI mode, may take 30-60s)..."
+    echo "Waiting for MCP+ bridge to start (GUI mode, may take 30-60s)..."
     MAX_RETRIES=90
     RETRY_COUNT=0
     while ! is_bridge_running; do
         RETRY_COUNT=$((RETRY_COUNT + 1))
         if [ $RETRY_COUNT -ge $MAX_RETRIES ]; then
-            echo "ERROR: FreeCAD Robust MCP Bridge did not start within timeout"
+            echo "ERROR: MCP+ bridge did not start within timeout"
             if [ -f "$FREECAD_LOG" ]; then
                 echo "--- Last 20 lines of log ---"
                 tail -20 "$FREECAD_LOG"
@@ -572,7 +523,7 @@ integration-gui-release:
         sleep 1
     done
 
-    echo "FreeCAD Robust MCP Bridge is ready! (GUI mode)"
+    echo "MCP+ bridge is ready! (GUI mode)"
     echo ""
 
     # Run integration tests (excluding standalone tests that need their own FreeCAD)
@@ -616,7 +567,7 @@ integration-gui-release:
 # Bridge Management
 # =============================================================================
 
-# Kill any zombie FreeCAD Robust MCP Bridge processes on the default ports
+# Kill any zombie MCP+ bridge processes on the default ports
 kill-bridge:
     #!/usr/bin/env bash
     set -euo pipefail

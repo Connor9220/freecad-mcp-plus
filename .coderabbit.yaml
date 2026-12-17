@@ -78,7 +78,7 @@ reviews:
     - path: "tests/**/*.py"
       instructions: >
         Test files. Ensure good test coverage and clear assertions.
-        Integration tests require FreeCAD Robust MCP Bridge to be running.
+        Integration tests require the MCP+ bridge to be running.
     - path: ".github/workflows/**/*.yaml"
       instructions: >
         GitHub Actions workflows. Check for:
@@ -107,12 +107,8 @@ reviews:
         - The combination of '>=' in pyproject.toml + uv.lock is the modern standard
     - path: "README.md"
       instructions: >
-        Main documentation for the FreeCAD Robust MCP Server addon.
-        The PyPI package name is "freecad-robust-mcp".
-    - path: "Dockerfile"
-      instructions: >
-        Docker image for running FreeCAD MCP Server in containers.
-        Image name is "freecad-robust-mcp".
+        Main documentation for the MCP+ add-on and its MCP server.
+        The Python package name is "freecad-mcp-plus"; it is not published to PyPI.
     - path: ".mise.toml"
       instructions: >
         Tool version management via mise. All versions use fuzzy matching:

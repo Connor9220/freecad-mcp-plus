@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""CAM toolpath checks for FreeCAD Robust MCP Server.
+"""CAM toolpath checks for MCP+ server.
 
 - cam_gouge_check: does the swept tool of a CAM operation cut into the model?
 - cam_coverage: how much of a target floor/face an operation actually clears.

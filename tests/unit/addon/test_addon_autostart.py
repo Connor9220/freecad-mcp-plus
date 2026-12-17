@@ -1,4 +1,4 @@
-"""Tests for the FreeCAD Robust MCP workbench auto-start logic.
+"""Tests for the MCP+ workbench auto-start logic.
 
 These tests verify that auto-start runs from init_gui.py with proper diagnostic
 logging, and that importing the package starts nothing.

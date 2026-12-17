@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import shutil
 import socket
-import subprocess
+import subprocess  # nosec B404
 import time
 from typing import TYPE_CHECKING, ClassVar
 
@@ -46,7 +46,7 @@ def _is_freecad_process_running() -> bool:
     systems that may not ship GNU/BSD pgrep.
     """
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603, B607
             ["ps", "aux"],  # noqa: S607
             capture_output=True,
             text=True,
@@ -73,7 +73,7 @@ def _kill_freecad_processes() -> None:
     for port in (_XMLRPC_PORT, _SOCKET_PORT):
         try:
             # S603, S607: lsof is a well-known command, safe in test context
-            pidOutput = subprocess.run(  # noqa: S603
+            pidOutput = subprocess.run(  # noqa: S603  # nosec B603, B607
                 ["lsof", "-ti", f":{port}"],  # noqa: S607
                 capture_output=True,
                 text=True,
@@ -82,7 +82,7 @@ def _kill_freecad_processes() -> None:
             )
             if pidOutput.stdout.strip():
                 for pid in pidOutput.stdout.strip().split("\n"):
-                    subprocess.run(  # noqa: S603
+                    subprocess.run(  # noqa: S603  # nosec B603, B607
                         ["kill", "-9", pid.strip()],  # noqa: S607
                         capture_output=True,
                         timeout=5,
@@ -95,7 +95,7 @@ def _kill_freecad_processes() -> None:
     # Prefer pkill when available; fall back to psutil for portability.
     if shutil.which("pkill"):
         try:
-            subprocess.run(
+            subprocess.run(  # nosec B603, B607
                 ["pkill", "-9", "-i", "freecad"],  # noqa: S607
                 capture_output=True,
                 timeout=5,

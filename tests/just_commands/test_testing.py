@@ -32,7 +32,6 @@ class TestTestingSyntax:
         "testing::just-syntax",
         "testing::just-runtime",
         "testing::just-all",
-        "testing::just-release",
         "testing::release-test",
         "testing::integration-headless-release",
         "testing::integration-gui-release",

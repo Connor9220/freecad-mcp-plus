@@ -1,4 +1,4 @@
-"""Tests for FreeCAD Robust MCP resources."""
+"""Tests for MCP+ resources."""
 
 import json
 from collections.abc import Callable
@@ -17,7 +17,7 @@ from freecad_mcp.bridge.base import (
 
 
 class TestFreecadResources:
-    """Tests for FreeCAD Robust MCP resources."""
+    """Tests for MCP+ resources."""
 
     @pytest.fixture
     def mock_mcp(self) -> MagicMock:
@@ -144,7 +144,7 @@ class TestFreecadResources:
             DocumentInfo(
                 name="Doc1",
                 label="Document 1",
-                path="/tmp/doc1.FCStd",
+                path="/fake/doc1.FCStd",
                 objects=["Box", "Cylinder"],
                 is_modified=False,
                 active_object="Box",
@@ -179,7 +179,7 @@ class TestFreecadResources:
             DocumentInfo(
                 name="TestDoc",
                 label="Test Document",
-                path="/tmp/test.FCStd",
+                path="/fake/test.FCStd",
                 objects=["Part1", "Part2"],
                 is_modified=False,
                 active_object="Part1",
@@ -281,7 +281,7 @@ class TestFreecadResources:
         mock_doc = DocumentInfo(
             name="ActiveDoc",
             label="Active Document",
-            path="/tmp/active.FCStd",
+            path="/fake/active.FCStd",
             objects=["Part1"],
             is_modified=True,
             active_object="Part1",

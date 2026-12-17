@@ -60,7 +60,7 @@ class TestDocumentTools:
             DocumentInfo(
                 name="Doc1",
                 label="Document 1",
-                path="/tmp/doc1.FCStd",
+                path="/fake/doc1.FCStd",
                 objects=["Box", "Cylinder"],
                 is_modified=False,
                 active_object="Box",
@@ -104,7 +104,7 @@ class TestDocumentTools:
         mock_doc = DocumentInfo(
             name="ActiveDoc",
             label="Active Document",
-            path="/tmp/active.FCStd",
+            path="/fake/active.FCStd",
             objects=["Part1", "Part2"],
             is_modified=True,
             active_object="Part1",
@@ -164,30 +164,30 @@ class TestDocumentTools:
         mock_doc = DocumentInfo(
             name="OpenedDoc",
             label="Opened Document",
-            path="/tmp/test.FCStd",
+            path="/fake/test.FCStd",
             objects=["Box", "Fillet"],
             is_modified=False,
         )
         mock_bridge.open_document = AsyncMock(return_value=mock_doc)
 
         open_document = register_tools["open_document"]
-        result = await open_document(path="/tmp/test.FCStd")
+        result = await open_document(path="/fake/test.FCStd")
 
         assert result["name"] == "OpenedDoc"
-        assert result["path"] == "/tmp/test.FCStd"
+        assert result["path"] == "/fake/test.FCStd"
         assert result["objects"] == ["Box", "Fillet"]
-        mock_bridge.open_document.assert_called_once_with("/tmp/test.FCStd")
+        mock_bridge.open_document.assert_called_once_with("/fake/test.FCStd")
 
     @pytest.mark.asyncio
     async def test_save_document_default(self, register_tools, mock_bridge):
         """save_document should save active document."""
-        mock_bridge.save_document = AsyncMock(return_value="/tmp/saved.FCStd")
+        mock_bridge.save_document = AsyncMock(return_value="/fake/saved.FCStd")
 
         save_document = register_tools["save_document"]
         result = await save_document()
 
         assert result["success"] is True
-        assert result["path"] == "/tmp/saved.FCStd"
+        assert result["path"] == "/fake/saved.FCStd"
         mock_bridge.save_document.assert_called_once_with(None, None)
 
     @pytest.mark.asyncio
@@ -217,7 +217,7 @@ class TestDocumentTools:
     @pytest.mark.asyncio
     async def test_close_document_with_save(self, register_tools, mock_bridge):
         """close_document should save before closing when requested."""
-        mock_bridge.save_document = AsyncMock(return_value="/tmp/doc.FCStd")
+        mock_bridge.save_document = AsyncMock(return_value="/fake/doc.FCStd")
         mock_bridge.close_document = AsyncMock()
 
         close_document = register_tools["close_document"]

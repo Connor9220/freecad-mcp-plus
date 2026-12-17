@@ -47,7 +47,7 @@ def mock_document_info():
 
     return DocumentInfo(
         name="TestDoc",
-        path="/tmp/test.FCStd",
+        path="/fake/test.FCStd",
         objects=["Box", "Cylinder"],
         is_modified=False,
         label="Test Document",

@@ -1,6 +1,6 @@
 # Installation
 
-This guide covers installing the FreeCAD Robust MCP Server and connecting it to your AI assistant.
+This guide covers installing the MCP+ server and connecting it to your AI assistant.
 
 ---
 
@@ -16,7 +16,7 @@ This guide covers installing the FreeCAD Robust MCP Server and connecting it to 
 
 ### Method 1: pip (Recommended)
 
-The simplest way to install the Robust MCP Server:
+The simplest way to install the MCP+ server:
 
 ```bash
 pip install freecad-robust-mcp
@@ -25,8 +25,8 @@ pip install freecad-robust-mcp
 ### Method 2: From Source (for Development)
 
 ```bash
-git clone https://github.com/spkane/freecad-robust-mcp-and-more.git
-cd freecad-robust-mcp-and-more
+git clone https://github.com/Connor9220/freecad-mcp-plus.git
+cd freecad-mcp-plus
 
 # Install mise (if not already installed)
 curl https://mise.run | sh
@@ -38,7 +38,7 @@ just setup
 
 ### Method 3: Docker
 
-Run the Robust MCP Server in a container:
+Run the MCP+ server in a container:
 
 ```bash
 # Pull from Docker Hub
@@ -48,27 +48,27 @@ docker pull spkane/freecad-robust-mcp
 docker build -t freecad-robust-mcp .
 ```
 
-**Note:** The Docker container runs the Robust MCP Server only—it does not include FreeCAD itself. You must run FreeCAD with the Robust MCP Bridge workbench on your host machine (or in a separate container) and configure the Robust MCP Server to connect via `xmlrpc` or `socket` mode.
+**Note:** The Docker container runs the MCP+ server only—it does not include FreeCAD itself. You must run FreeCAD with the MCP+ workbench on your host machine (or in a separate container) and configure the MCP+ server to connect via `xmlrpc` or `socket` mode.
 
-**Why embedded mode doesn't work with Docker:** Embedded mode requires FreeCAD and the Robust MCP Server to run in the same process, which is impossible when FreeCAD runs on the host and the Robust MCP Server runs inside a Docker container. Additionally, embedded mode fails on macOS due to ABI incompatibility with FreeCAD's bundled Python libraries (`libpython3.11.dylib`). Always use `xmlrpc` or `socket` mode for Docker deployments.
+**Why embedded mode doesn't work with Docker:** Embedded mode requires FreeCAD and the MCP+ server to run in the same process, which is impossible when FreeCAD runs on the host and the MCP+ server runs inside a Docker container. Additionally, embedded mode fails on macOS due to ABI incompatibility with FreeCAD's bundled Python libraries (`libpython3.11.dylib`). Always use `xmlrpc` or `socket` mode for Docker deployments.
 
 ---
 
-## Installing the Robust MCP Bridge Workbench
+## Installing the MCP+ workbench
 
-The Robust MCP Bridge Workbench runs inside FreeCAD and provides the connection point for the Robust MCP Server.
+The MCP+ workbench runs inside FreeCAD and provides the connection point for the MCP+ server.
 
 ### Via FreeCAD Addon Manager (Recommended)
 
 1. Open FreeCAD
 1. Go to **Tools > Addon Manager**
-1. Search for "FreeCAD Robust MCP Suite" or "Robust MCP Bridge"
+1. Search for "MCP+"
 1. Click **Install**
 1. Restart FreeCAD
 
 ### Manual Installation
 
-1. Download the latest release from [GitHub Releases](https://github.com/spkane/freecad-robust-mcp-and-more/releases)
+1. Download the latest release from [GitHub Releases](https://github.com/Connor9220/freecad-mcp-plus/releases)
 1. Extract to your FreeCAD Mod directory:
    - **Linux:** `~/.local/share/FreeCAD/Mod/`
    - **macOS:** `~/Library/Application Support/FreeCAD/Mod/`
@@ -81,9 +81,9 @@ The Robust MCP Bridge Workbench runs inside FreeCAD and provides the connection 
 
 After installation, verify everything is working:
 
-### Step 1: Start FreeCAD with the Robust MCP Bridge
+### Step 1: Start FreeCAD with the MCP+ bridge
 
-1. **Start FreeCAD** and select the **Robust MCP Bridge** workbench from the workbench selector dropdown
+1. **Start FreeCAD** and select the **MCP+ bridge** workbench from the workbench selector dropdown
 1. **Click "Start MCP Bridge"** in the toolbar (or use the MCP Bridge menu)
 1. Check the FreeCAD console for confirmation messages:
 
@@ -93,9 +93,9 @@ MCP Bridge started!
   - Socket:  localhost:9876
 ```
 
-### Step 2: Verify the Robust MCP Server
+### Step 2: Verify the MCP+ server
 
-Test that the Robust MCP Server command is available:
+Test that the MCP+ server command is available:
 
 ```bash
 # With pip installation

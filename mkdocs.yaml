@@ -1,8 +1,8 @@
-site_name: FreeCAD Robust MCP Suite
-site_description: FreeCAD Robust MCP Suite - MCP Server, Bridge Workbench, and Macros for AI assistant integration
-site_url: https://github.com/spkane/freecad-addon-robust-mcp-server
-repo_url: https://github.com/spkane/freecad-addon-robust-mcp-server
-repo_name: spkane/freecad-addon-robust-mcp-server
+site_name: MCP+
+site_description: MCP+ - MCP Server, Bridge Workbench, and Macros for AI assistant integration
+site_url: https://github.com/Connor9220/freecad-mcp-plus
+repo_url: https://github.com/Connor9220/freecad-mcp-plus
+repo_name: Connor9220/freecad-mcp-plus
 
 theme:
   name: material
@@ -112,7 +112,7 @@ extra:
     default: latest
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/spkane/freecad-addon-robust-mcp-server
+      link: https://github.com/Connor9220/freecad-mcp-plus
     - icon: fontawesome/brands/docker
       link: https://hub.docker.com/r/spkane/freecad-robust-mcp
     - icon: fontawesome/brands/python
@@ -126,7 +126,7 @@ nav:
       - Quick Start: getting-started/quickstart.md
   - User Guide:
       - Connection Modes: guide/connection-modes.md
-      - Robust MCP Bridge Workbench: guide/workbench.md
+      - MCP+ workbench: guide/workbench.md
       - MCP Macro Tools: guide/macros.md
       - Tools Overview: guide/tools.md
       - MCP Resources: guide/resources.md

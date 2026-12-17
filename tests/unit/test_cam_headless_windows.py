@@ -2,7 +2,7 @@
 
 import importlib
 import os
-import subprocess
+import subprocess  # nosec B404
 import sys
 from unittest import mock
 

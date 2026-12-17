@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""FreeCAD Robust MCP prompts for common CAD tasks.
+"""MCP+ prompts for common CAD tasks.
 
 This module provides reusable prompt templates that help Claude
 understand FreeCAD concepts and guide users through complex tasks.
@@ -19,10 +19,10 @@ from typing import Any
 
 
 def register_prompts(mcp: Any, get_bridge: Any) -> None:  # noqa: ARG001
-    """Register FreeCAD prompts with the Robust MCP Server.
+    """Register FreeCAD prompts with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge (unused but kept
             for interface consistency with other register functions).
     """
@@ -58,7 +58,7 @@ def register_prompts(mcp: Any, get_bridge: Any) -> None:  # noqa: ARG001
 
 ## IMPORTANT: Read Before Starting
 
-You are connected to the FreeCAD Robust MCP Server. Follow these guidelines for reliable operations.
+You are connected to the MCP+ server. Follow these guidelines for reliable operations.
 
 ---
 
@@ -1110,12 +1110,12 @@ p.Rotation = FreeCAD.Rotation(FreeCAD.Vector(0, 0, 1), 45)
 
     @mcp.prompt()
     async def troubleshooting() -> str:
-        """General troubleshooting guide for FreeCAD Robust MCP.
+        """General troubleshooting guide for MCP+.
 
         Returns:
             Troubleshooting guidance.
         """
-        return """# FreeCAD Robust MCP Troubleshooting Guide
+        return """# MCP+ Troubleshooting Guide
 
 ## Connection Issues
 

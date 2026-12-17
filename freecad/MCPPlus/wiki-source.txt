@@ -2,7 +2,7 @@
 <translate>
 
 <!--T:1-->
-[[Image:MCPPlus.svg|thumb|128px|Robust MCP Bridge Workbench icon]]
+[[Image:MCPPlus.svg|thumb|128px|MCP+ workbench icon]]
 
 </translate>
 {{TOCright}}
@@ -11,10 +11,10 @@
 ==Description== <!--T:2-->
 
 <!--T:3-->
-The '''Robust MCP Bridge Workbench''' is the server-side connection point that bridges to the [https://pypi.org/project/freecad-robust-mcp/ Robust MCP Server], which enables external applications to control FreeCAD through the [https://modelcontextprotocol.io/ Model Context Protocol (MCP)]. The workbench runs inside FreeCAD and exposes XML-RPC and JSON-RPC interfaces that external MCP clients can connect to.
+The '''MCP+''' workbench is the server-side connection point for the MCP+ server, which enables external applications to control FreeCAD through the [https://modelcontextprotocol.io/ Model Context Protocol (MCP)]. The workbench runs inside FreeCAD and exposes XML-RPC and JSON-RPC interfaces that external MCP clients can connect to.
 
 <!--T:4-->
-This workbench is designed to work with the [https://pypi.org/project/freecad-robust-mcp/ Robust MCP Server] (available on PyPI), which allows AI assistants like [https://claude.ai Claude] to interact with FreeCAD through natural language. The full documentation and source code can be found at [https://github.com/spkane/freecad-robust-mcp-and-more github/spkane/freecad-robust-mcp-and-more], where you will find the MCP Server, Bridge and some FreeCAD Macros used for various things, not necessarily related to AI or the MCP work.
+The MCP+ server ships inside the add-on and lets AI assistants like [https://claude.ai Claude] work in FreeCAD through natural language, with CAM tools. The documentation and source code are at [https://github.com/Connor9220/freecad-mcp-plus github/Connor9220/freecad-mcp-plus]. MCP+ is based on [https://github.com/spkane/freecad-addon-robust-mcp-server Sean P. Kane's Robust MCP Server] and other MCP servers and add-ons.
 
 <!--T:5-->
 '''Key Features:'''
@@ -33,19 +33,19 @@ This workbench is designed to work with the [https://pypi.org/project/freecad-ro
 <!--T:8-->
 # Open FreeCAD
 # Go to {{MenuCommand|Tools → Addon Manager}}
-# Search for "Robust MCP Bridge"
+# Search for "MCP+"
 # Click {{Button|Install}}
 # Restart FreeCAD
 
 ===Manual installation=== <!--T:9-->
 
 <!--T:10-->
-Download the latest release from [https://github.com/spkane/freecad-robust-mcp-and-more/releases GitHub Releases] and extract to your FreeCAD Mod directory:
+Clone the [https://github.com/Connor9220/freecad-mcp-plus repository] or download the latest [https://github.com/Connor9220/freecad-mcp-plus/releases release] into your FreeCAD Mod directory:
 
 </translate>
-* '''Linux''': {{FileName|~/.local/share/FreeCAD/Mod/FreecadMCPPlus/}}
-* '''macOS''': {{FileName|~/Library/Application Support/FreeCAD/Mod/FreecadMCPPlus/}}
-* '''Windows''': {{FileName|%APPDATA%/FreeCAD/Mod/FreecadMCPPlus/}}
+* '''Linux''': {{FileName|~/.local/share/FreeCAD/v1-1/Mod/freecad-mcp-plus/}}
+* '''macOS''': {{FileName|~/Library/Application Support/FreeCAD/v1-1/Mod/freecad-mcp-plus/}}
+* '''Windows''': {{FileName|%APPDATA%/FreeCAD/v1-1/Mod/freecad-mcp-plus/}}
 <translate>
 
 ==Usage== <!--T:12-->
@@ -53,10 +53,10 @@ Download the latest release from [https://github.com/spkane/freecad-robust-mcp-a
 ===GUI mode=== <!--T:13-->
 
 <!--T:14-->
-[[Image:Addon_MCPPlus_toolbar.png|Robust MCP Bridge workbench toolbar]]
+[[Image:Addon_MCPPlus_toolbar.png|MCP+ workbench toolbar]]
 
 <!--T:15-->
-# Switch to the '''Robust MCP Bridge''' workbench using the workbench selector
+# Switch to the '''MCP+''' workbench using the workbench selector
 # Click {{Button|Start Bridge}} in the toolbar
 # The status indicator turns green when running
 # External MCP clients can now connect to localhost:9875 (XML-RPC) or localhost:9876 (Socket)
@@ -65,7 +65,7 @@ Download the latest release from [https://github.com/spkane/freecad-robust-mcp-a
 To stop the bridge, click {{Button|Stop Bridge}} in the toolbar.
 
 <!--T:17-->
-[[Image:Addon_MCPPlus_statusbar.png|Robust MCP Bridge workbench statusbar]]
+[[Image:Addon_MCPPlus_statusbar.png|MCP+ workbench statusbar]]
 
 ===Headless mode=== <!--T:18-->
 
@@ -96,7 +96,7 @@ The bridge will start and keep FreeCAD running until you press Ctrl+C.
 ==Configuration== <!--T:23-->
 
 <!--T:24-->
-Access preferences via {{MenuCommand|Edit → Preferences → Robust MCP Bridge}} or {{MenuCommand|Robust MCP Bridge → MCP Bridge Preferences...}}
+Access preferences via {{MenuCommand|Edit → Preferences → MCP+}}
 
 <!--T:25-->
 {| class="wikitable"
@@ -112,7 +112,7 @@ Access preferences via {{MenuCommand|Edit → Preferences → Robust MCP Bridge}
 |}
 
 <!--T:26-->
-[[Image:Addon MCPPlus preferences.png|800px|Robust MCP Bridge workbench preference pane]]
+[[Image:Addon MCPPlus preferences.png|800px|MCP+ workbench preference pane]]
 
 ==Features by Mode== <!--T:27-->
 
@@ -140,25 +140,16 @@ Access preferences via {{MenuCommand|Edit → Preferences → Robust MCP Bridge}
 ==Connecting MCP clients== <!--T:29-->
 
 <!--T:30-->
-This workbench provides the server that MCP clients connect to. To use with AI assistants like Claude, you need an MCP client such as the [https://pypi.org/project/freecad-robust-mcp/ Robust MCP Server]:
+This workbench provides the bridge that the MCP+ server connects to. Configure your AI assistant to run the server from the add-on folder with [https://docs.astral.sh/uv/ uv]:
 
 </translate>
 {{Code|code=
-pip install freecad-robust-mcp
-}}
-<translate>
-
-<!--T:31-->
-Or using uv:
-
-</translate>
-{{Code|code=
-uv tool install freecad-robust-mcp
+uv run --project <add-on folder> freecad-mcp
 }}
 <translate>
 
 <!--T:32-->
-See the [https://github.com/spkane/freecad-robust-mcp-and-more GitHub repository] for full documentation on configuring MCP clients.
+See the [https://github.com/Connor9220/freecad-mcp-plus#readme README] for configuring MCP clients.
 
 ==Troubleshooting== <!--T:33-->
 
@@ -186,10 +177,9 @@ See the [https://github.com/spkane/freecad-robust-mcp-and-more GitHub repository
 ==Links== <!--T:40-->
 
 <!--T:41-->
-* [https://github.com/spkane/freecad-robust-mcp-and-more/releases Latest Release]
-* [https://pypi.org/project/freecad-robust-mcp/ Robust MCP Server on PyPI] - The MCP Server that connects to this bridge.
-* [https://spkane.github.io/freecad-robust-mcp-and-more/ Full Documentation] - Complete guides, API reference, and tutorials.
-* [https://github.com/spkane/freecad-robust-mcp-and-more GitHub Repository] - Source code and issue tracker.
+* [https://github.com/Connor9220/freecad-mcp-plus/releases Latest Release]
+* [https://github.com/Connor9220/freecad-mcp-plus#readme Documentation] - Installation, configuration and the tool list.
+* [https://github.com/Connor9220/freecad-mcp-plus GitHub Repository] - Source code and issue tracker.
 * [https://modelcontextprotocol.io/ Model Context Protocol] - The protocol specification.
 
 

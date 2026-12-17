@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""FreeCAD Robust MCP Server - Main entry point.
+"""MCP+ server - Main entry point.
 
-This module provides the main Robust MCP Server implementation for FreeCAD
+This module provides the main MCP+ server implementation for FreeCAD
 integration with AI assistants (Claude, GPT, and other MCP-compatible tools).
 It exposes tools, resources, and prompts for interacting with FreeCAD.
 
@@ -65,7 +65,7 @@ _bridge: Any = None
 
 
 def get_instance_id() -> str:
-    """Get the unique instance ID for this Robust MCP Server process.
+    """Get the unique instance ID for this MCP+ server process.
 
     Returns:
         The UUID string that uniquely identifies this server instance.
@@ -178,7 +178,7 @@ async def lifespan(_server: FastMCP) -> AsyncIterator[None]:
             _bridge = None
 
 
-# Create the Robust MCP Server instance with lifespan
+# Create the MCP+ server instance with lifespan
 mcp = FastMCP(
     name="freecad-mcp",
     lifespan=lifespan,
@@ -316,7 +316,7 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="freecad-mcp",
-        description="FreeCAD Robust MCP Server - Connect AI assistants to FreeCAD",
+        description="MCP+ server - Connect AI assistants to FreeCAD",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Environment Variables:
@@ -403,7 +403,7 @@ Prerequisites:
 
 
 def main() -> None:
-    """Run the FreeCAD Robust MCP Server."""
+    """Run the MCP+ server."""
     # Parse arguments first - this handles --help without connecting to FreeCAD
     args = parse_args()
 
@@ -443,7 +443,7 @@ def main() -> None:
     if os.environ.get("FREECAD_MCP_TESTING"):
         print(f"FREECAD_MCP_INSTANCE_ID={INSTANCE_ID}", file=sys.stderr, flush=True)
 
-    logger.info("Starting FreeCAD Robust MCP Server")
+    logger.info("Starting MCP+ server")
     logger.info("Instance ID: %s", INSTANCE_ID)
     logger.info("Mode: %s", config.mode.value)
     logger.info("Transport: %s", config.transport.value)

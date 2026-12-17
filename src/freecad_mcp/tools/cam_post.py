@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""CAM post-processing review tools for FreeCAD Robust MCP Server.
+"""CAM post-processing review tools for MCP+ server.
 
 - cam_post: post-process a CAM job (or some of its operations) in the running
   FreeCAD without any dialog, write the file, and summarise the G-code.
@@ -21,7 +21,7 @@ _POST_SRC = (Path(__file__).parent.parent / "cam" / "fc_post.py").read_text()
 
 
 def register_post_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register CAM post-processing review tools with the Robust MCP Server."""
+    """Register CAM post-processing review tools with the MCP+ server."""
 
     @mcp.tool()
     async def cam_post(

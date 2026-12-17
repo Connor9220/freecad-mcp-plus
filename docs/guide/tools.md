@@ -1,6 +1,6 @@
 # Tools Reference
 
-The FreeCAD Robust MCP Server provides 150+ tools for CAD operations. This page provides a quick reference organized by category.
+The MCP+ server provides 150+ tools for CAD operations. This page provides a quick reference organized by category.
 
 !!! tip "Transaction Support"
     All MCP operations are wrapped in FreeCAD transactions for undo support. After any operation, you can use `undo` to revert changes. This makes it safe for AI agents to experiment and recover from mistakes.
@@ -33,13 +33,13 @@ For detailed documentation including parameters and examples, see [MCP Tools Ref
 
 ## Execution Tools
 
-| Tool                         | Description                                |
-| ---------------------------- | ------------------------------------------ |
-| `execute_python`             | Execute arbitrary Python in FreeCAD        |
-| `get_freecad_version`        | Get FreeCAD version and build info         |
-| `get_connection_status`      | Check MCP bridge connection                |
-| `get_console_output`         | Get recent console output                  |
-| `get_mcp_server_environment` | Get Robust MCP Server environment info     |
+| Tool                         | Description                         |
+| ---------------------------- | ----------------------------------- |
+| `execute_python`             | Execute arbitrary Python in FreeCAD |
+| `get_freecad_version`        | Get FreeCAD version and build info  |
+| `get_connection_status`      | Check MCP bridge connection         |
+| `get_console_output`         | Get recent console output           |
+| `get_mcp_server_environment` | Get MCP+ server environment info    |
 
 ---
 

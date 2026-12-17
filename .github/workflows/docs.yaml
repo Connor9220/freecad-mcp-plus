@@ -21,8 +21,8 @@ on:
       - "src/**"
       - ".github/workflows/docs.yaml"
     tags:
-      # Deploy versioned docs when MCP server is released
-      - "robust-mcp-server-v*"
+      # Deploy versioned docs when MCP+ is released
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
@@ -83,9 +83,9 @@ jobs:
             SET_LATEST="${{ github.event.inputs.set_latest }}"
           elif [[ "${{ github.ref_type }}" == "tag" ]]; then
             # Tag push - extract version from tag
-            # robust-mcp-server-v1.0.0 -> 1.0.0
+            # v1.0.0 -> 1.0.0
             TAG="${{ github.ref_name }}"
-            VERSION="${TAG#robust-mcp-server-v}"
+            VERSION="${TAG#v}"
             # Tagged releases never set latest (main branch is always latest)
             SET_LATEST="false"
           else

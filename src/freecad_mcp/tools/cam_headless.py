@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Headless FreeCAD tools for FreeCAD Robust MCP Server.
+"""Headless FreeCAD tools for MCP+ server.
 
 These never touch the running FreeCAD: each call starts a fresh headless
 process from the FreeCAD source tree's own build.
@@ -25,7 +25,7 @@ def register_headless_tools(
     mcp: Any,
     get_bridge: Callable[[], Awaitable[Any]],
 ) -> None:
-    """Register headless FreeCAD tools with the Robust MCP Server."""
+    """Register headless FreeCAD tools with the MCP+ server."""
 
     @mcp.tool()
     async def fc_eval(

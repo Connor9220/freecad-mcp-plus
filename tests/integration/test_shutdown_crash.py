@@ -36,7 +36,7 @@ from __future__ import annotations
 import os
 import platform
 import signal
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 from pathlib import Path
@@ -72,7 +72,7 @@ def _is_freecad_process_running() -> bool:
     try:
         # pgrep -i (case-insensitive) WITHOUT -f (no full command line match).
         # This matches executable basenames: freecad, FreeCAD, freecadcmd, etc.
-        result = subprocess.run(
+        result = subprocess.run(  # nosec B603, B607
             ["pgrep", "-i", "freecad"],  # noqa: S607
             capture_output=True,
             timeout=5,
@@ -299,7 +299,7 @@ class TestShutdownCrash:
         # On macOS, we need to use the binary directly, not `open`
         # This allows us to capture the exit code
         # S603: Safe - freecad_binary is from _find_freecad_binary(), not user input
-        proc = subprocess.Popen(  # noqa: S603
+        proc = subprocess.Popen(  # noqa: S603  # nosec B603
             [freecad_binary, startup_script],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -383,7 +383,7 @@ class TestShutdownCrash:
         env["FREECAD_MCP_TESTING"] = "1"
 
         # S603: Safe - freecad_binary is from _find_freecad_binary(), not user input
-        proc = subprocess.Popen(  # noqa: S603
+        proc = subprocess.Popen(  # noqa: S603  # nosec B603
             [freecad_binary, startup_script],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -459,7 +459,7 @@ if __name__ == "__main__":
     env["FREECAD_MCP_TESTING"] = "1"
 
     # S603: Safe - binary is from _find_freecad_binary(), not user input
-    proc = subprocess.Popen(  # noqa: S603
+    proc = subprocess.Popen(  # noqa: S603  # nosec B603
         [binary, script],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

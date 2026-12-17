@@ -1,1 +1,1 @@
-"""Unit tests for the FreeCAD Robust MCP workbench addon."""
+"""Unit tests for the MCP+ workbench addon."""

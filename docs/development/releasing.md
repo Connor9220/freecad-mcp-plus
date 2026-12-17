@@ -38,10 +38,10 @@ just release::latest-versions
 
 ## Components and Their Release Targets
 
-| Component                   | Tag Format                    | Releases To                                |
-| --------------------------- | ----------------------------- | ------------------------------------------ |
-| MCP Server                  | `robust-mcp-server-vX.Y.Z`    | PyPI/TestPyPI*, Docker Hub, GitHub Release |
-| Robust MCP Bridge Workbench | `robust-mcp-workbench-vX.Y.Z` | GitHub Release (archive)                   |
+| Component      | Tag Format                    | Releases To                                |
+| -------------- | ----------------------------- | ------------------------------------------ |
+| MCP Server     | `robust-mcp-server-vX.Y.Z`    | PyPI/TestPyPI*, Docker Hub, GitHub Release |
+| MCP+ workbench | `robust-mcp-workbench-vX.Y.Z` | GitHub Release (archive)                   |
 
 *Stable releases (`X.Y.Z`) publish to PyPI; non-stable releases (alpha, beta, rc) publish to TestPyPI only.
 
@@ -125,10 +125,10 @@ Each component has its own `RELEASE_NOTES.md` file. Release workflows automatica
 
 #### Release Notes Files
 
-| Component                   | Release Notes File                              |
-| --------------------------- | ----------------------------------------------- |
-| MCP Server                  | `src/freecad_mcp/RELEASE_NOTES.md`              |
-| Robust MCP Bridge Workbench | `freecad/MCPPlus/RELEASE_NOTES.md`      |
+| Component      | Release Notes File                 |
+| -------------- | ---------------------------------- |
+| MCP Server     | `src/freecad_mcp/RELEASE_NOTES.md` |
+| MCP+ workbench | `freecad/MCPPlus/RELEASE_NOTES.md` |
 
 #### Draft Release Notes
 
@@ -212,9 +212,9 @@ just release::tag-mcp-server 1.0.0-beta.1
 just release::tag-mcp-server 1.0.0-rc.1
 ```
 
-### Robust MCP Bridge Workbench Release
+### MCP+ Workbench Release
 
-The workbench is a FreeCAD addon that provides the Robust MCP Bridge GUI.
+The workbench is a FreeCAD addon that provides the MCP+ bridge GUI.
 
 ```bash
 # 1. Bump version in source files
@@ -247,7 +247,7 @@ just release::tag-workbench 1.0.0
 
 After pushing a tag, monitor the release workflow:
 
-1. Go to [GitHub Actions](https://github.com/spkane/freecad-addon-robust-mcp-server/actions)
+1. Go to [GitHub Actions](https://github.com/Connor9220/freecad-mcp-plus/actions)
 2. Find the workflow run triggered by your tag
 3. Verify all steps complete successfully
 

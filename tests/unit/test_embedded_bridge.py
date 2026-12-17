@@ -125,7 +125,7 @@ class TestEmbeddedBridgeDocuments:
         mock_doc = mock.MagicMock()
         mock_doc.Name = "TestDoc"
         mock_doc.Label = "Test Document"
-        mock_doc.FileName = "/tmp/test.FCStd"
+        mock_doc.FileName = "/fake/test.FCStd"
         mock_doc.Modified = False
         mock_doc.Objects = []
 

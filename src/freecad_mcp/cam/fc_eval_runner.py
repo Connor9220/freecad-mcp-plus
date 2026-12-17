@@ -32,7 +32,8 @@ try:
         g = {"FreeCAD": FreeCAD, "App": FreeCAD, "doc": None, "__name__": "fc_eval"}
         if args.get("fcstd"):
             g["doc"] = FreeCAD.openDocument(args["fcstd"])
-        exec(compile(args.get("code") or "", "<fc_eval>", "exec"), g)
+        compiled = compile(args.get("code") or "", "<fc_eval>", "exec")
+        exec(compiled, g)  # nosec B102  # runs the code it was handed, in its own FreeCADCmd
         out["result"] = g.get("_result_")
         out["ok"] = True
 except BaseException:  # SystemExit/KeyboardInterrupt from the code are reported too

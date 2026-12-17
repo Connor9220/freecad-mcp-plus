@@ -406,7 +406,7 @@ class TestPartDesignTools:
         doc = MagicMock(Objects=[body])
         doc.getObject.return_value = sketch
         namespace = {"FreeCAD": MagicMock(ActiveDocument=doc)}
-        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes
+        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes  # nosec B102
         return hole
 
     @pytest.mark.asyncio
@@ -1245,7 +1245,7 @@ class TestPartDesignTools:
         doc = SimpleNamespace(getObject=lambda _name: sketch)
         freecad = SimpleNamespace(getDocument=lambda _name: doc, ActiveDocument=doc)
         namespace = {"FreeCAD": freecad}
-        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes
+        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes  # nosec B102
         assert namespace["_result_"]["external_geometry_count"] == expected
 
     @pytest.mark.asyncio
@@ -1259,7 +1259,7 @@ class TestPartDesignTools:
         doc = MagicMock()
         doc.getObject.return_value = sketch
         namespace = {"FreeCAD": MagicMock(ActiveDocument=doc)}
-        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes
+        exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes  # nosec B102
 
         sketch.solve.assert_called_once()
         assert namespace["_result_"]["dof"] == 4

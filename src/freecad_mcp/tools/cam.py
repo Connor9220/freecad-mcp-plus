@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""CAM review tools for FreeCAD Robust MCP Server.
+"""CAM review tools for MCP+ server.
 
 - cam_path_stats: toolpath statistics of CAM operations in the running FreeCAD.
 """
@@ -15,7 +15,7 @@ _STATS_SRC = (Path(__file__).parent.parent / "cam" / "fc_path_stats.py").read_te
 
 
 def register_cam_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register CAM review tools with the Robust MCP Server."""
+    """Register CAM review tools with the MCP+ server."""
 
     @mcp.tool()
     async def cam_path_stats(

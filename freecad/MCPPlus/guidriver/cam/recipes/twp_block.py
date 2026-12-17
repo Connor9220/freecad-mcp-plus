@@ -56,13 +56,13 @@ def _faces(clone, pred):
     return [f"Face{i}" for i, f in enumerate(clone.Shape.Faces, 1) if pred(f)]
 
 
-def _plane(n, extra=lambda f: True):
+def _plane(n, also=lambda f: True):
     n = V(n)
     n.normalize()
     return lambda f: (
         f.Surface.__class__.__name__ == "Plane"
         and f.normalAt(0, 0).isEqual(n, 1e-3)
-        and extra(f)
+        and also(f)
     )
 
 

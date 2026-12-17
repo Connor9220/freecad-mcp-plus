@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Export tools for FreeCAD Robust MCP Server.
+"""Export tools for MCP+ server.
 
 This module provides tools for exporting FreeCAD documents and objects
 to various file formats: STEP, STL, 3MF, OBJ, IGES, and FreeCAD native.
@@ -46,10 +46,10 @@ if not objects:
 
 
 def register_export_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register export-related tools with the Robust MCP Server.
+    """Register export-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance (Any due to lack of stubs).
+        mcp: The FastMCP (MCP+ server) instance (Any due to lack of stubs).
         get_bridge: Async function returning the active bridge connection.
     """
 

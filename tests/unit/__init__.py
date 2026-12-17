@@ -1,1 +1,1 @@
-"""Unit tests for FreeCAD Robust MCP Suite."""
+"""Unit tests for MCP+."""

@@ -9,7 +9,7 @@ This bridge connects to a FreeCAD instance running an XML-RPC server,
 allowing remote control while FreeCAD has its GUI open.
 
 Compatible with neka-nat/freecad-mcp XML-RPC protocol, providing
-interoperability with existing FreeCAD Robust MCP addons.
+interoperability with existing FreeCAD MCP addons.
 
 Design inspired by neka-nat/freecad-mcp (MIT License):
 - Uses neka-nat's proven XML-RPC protocol (port 9875)
@@ -27,7 +27,7 @@ import asyncio
 import http.client
 import ssl
 import time
-import xmlrpc.client
+import xmlrpc.client  # nosec B411  # answers are checked against the token before parsing
 from typing import Any
 
 from freecad_mcp.bridge.auth import required_token, tls_context_for, token_file

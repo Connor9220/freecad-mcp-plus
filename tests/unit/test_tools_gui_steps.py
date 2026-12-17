@@ -271,7 +271,7 @@ async def test_a_recording_that_fails_keeps_what_the_steps_did(gui_steps, monkey
         tool.gui_record, "stop", AsyncMock(side_effect=RuntimeError("ffprobe failed"))
     )
     bridge = _answers(PROBED, PROBED, {"started": True}, DONE)
-    result = await gui_steps(bridge, STEPS, record="/tmp/x.mp4")
+    result = await gui_steps(bridge, STEPS, record="/fake/x.mp4")
     assert result["ok"] is True
     assert "ffprobe failed" in result["recording"]["error"]
 

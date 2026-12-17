@@ -4,7 +4,7 @@
 
 """Embedded bridge - runs FreeCAD in-process.
 
-This bridge imports FreeCAD directly into the Robust MCP Server process,
+This bridge imports FreeCAD directly into the MCP+ server process,
 providing the fastest execution but limited to headless mode.
 
 Based on learnings from competitive analysis:
@@ -42,7 +42,7 @@ _MCPPLUS_PARAMS = "User parameter:BaseApp/Preferences/Mod/MCPPlus"
 
 
 class EmbeddedBridge(FreecadBridge):
-    """Bridge that runs FreeCAD embedded in the Robust MCP Server process.
+    """Bridge that runs FreeCAD embedded in the MCP+ server process.
 
     This bridge imports FreeCAD directly, providing fast execution
     but only supports headless mode (no GUI).
@@ -186,7 +186,7 @@ class EmbeddedBridge(FreecadBridge):
             with redirect_stdout(stdout_capture), redirect_stderr(stderr_capture):
                 compiled = compile(code, "<mcp>", "exec")
                 try:
-                    exec(compiled, exec_globals)  # noqa: S102
+                    exec(compiled, exec_globals)  # noqa: S102  # nosec B102  # running the caller's Python is the tool
                 finally:
                     # Also after a failure, so the run's partial changes undo in one step
                     undo.close_step(self._fc_module, undo_docs)

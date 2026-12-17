@@ -1,4 +1,4 @@
-# FreeCAD Robust MCP Server Architecture
+# MCP+ Server Architecture
 
 ## Executive Summary
 
@@ -10,11 +10,11 @@ This document describes the architecture for a Model Context Protocol (MCP) serv
 
 <!--TOC-->
 
-- [FreeCAD Robust MCP Server Architecture](#freecad-robust-mcp-server-architecture)
+- [MCP+ Server Architecture](#mcp-server-architecture)
   - [Executive Summary](#executive-summary)
   - [Table of Contents](#table-of-contents)
   - [Competitive Analysis](#competitive-analysis)
-    - [Existing FreeCAD Robust MCP Servers](#existing-freecad-robust-mcp-servers)
+    - [Existing FreeCAD MCP Servers](#existing-freecad-mcp-servers)
     - [Our Differentiators](#our-differentiators)
     - [Key Learnings Applied](#key-learnings-applied)
   - [System Overview](#system-overview)
@@ -89,7 +89,7 @@ This document describes the architecture for a Model Context Protocol (MCP) serv
 
 See [COMPARISON.md](../COMPARISON.md) for detailed analysis of existing implementations.
 
-### Existing FreeCAD Robust MCP Servers
+### Existing FreeCAD MCP Servers
 
 | Project                                                                             | Stars | Approach       | Strengths                                         |
 | ----------------------------------------------------------------------------------- | ----- | -------------- | ------------------------------------------------- |
@@ -157,7 +157,7 @@ The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is a standa
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                      FreeCAD Robust MCP Server                                  │
+│                      MCP+ server                                  │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                   │
 │  │    Tools     │  │  Resources   │  │   Prompts    │                   │
 │  │ - execute_py │  │ - documents  │  │ - modeling   │                   │
@@ -293,7 +293,7 @@ freecad_mcp/
 The main entry point using FastMCP from the official MCP Python SDK.
 
 ```python
-"""FreeCAD Robust MCP Server - Main entry point."""
+"""MCP+ server - Main entry point."""
 
 from mcp.server.fastmcp import FastMCP
 
@@ -1516,7 +1516,7 @@ FREECAD_XMLRPC_PORT = "9875"
 
 **Setup:**
 
-1. Install the Robust MCP Bridge workbench via FreeCAD Addon Manager, or run `just freecad::run-gui` from source
+1. Install the MCP+ workbench via FreeCAD Addon Manager, or run `just freecad::run-gui` from source
 1. Start the bridge using the workbench toolbar button or menu
 1. The bridge starts both XML-RPC (port 9875) and JSON-RPC (port 9876) servers
 

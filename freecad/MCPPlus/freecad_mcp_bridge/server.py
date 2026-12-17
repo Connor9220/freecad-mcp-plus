@@ -41,7 +41,7 @@ import time
 import traceback
 import uuid
 import weakref
-import xmlrpc.server
+import xmlrpc.server  # nosec B411  # requests are checked against the token before parsing
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -1174,7 +1174,7 @@ class FreecadMCPPlugin:
             with redirect_stdout(stdout_capture), redirect_stderr(stderr_capture):
                 compiled = compile(code, "<mcp>", "exec")
                 try:
-                    exec(compiled, exec_globals)  # noqa: S102
+                    exec(compiled, exec_globals)  # noqa: S102  # nosec B102  # running the caller's Python is the tool
                 finally:
                     # Also after a failure, so the run's partial changes undo in one step
                     undo.close_step(FreeCAD, undo_docs)

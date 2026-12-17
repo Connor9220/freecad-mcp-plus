@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -107,7 +107,7 @@ class JustRunner:
         try:
             # S603: subprocess call is safe here - we're running `just` with
             # controlled arguments in a test context
-            result = subprocess.run(  # noqa: S603
+            result = subprocess.run(  # noqa: S603  # nosec B603
                 cmd,
                 cwd=self.project_root,
                 capture_output=True,
@@ -153,7 +153,7 @@ class JustRunner:
 
         # S603: subprocess call is safe here - we're running `just` with
         # controlled arguments in a test context
-        result = subprocess.run(  # noqa: S603
+        result = subprocess.run(  # noqa: S603  # nosec B603
             cmd,
             cwd=self.project_root,
             capture_output=True,
@@ -177,7 +177,7 @@ class JustRunner:
 
         # S603: subprocess call is safe here - we're running `just` with
         # controlled arguments in a test context
-        result = subprocess.run(  # noqa: S603
+        result = subprocess.run(  # noqa: S603  # nosec B603
             cmd,
             cwd=self.project_root,
             capture_output=True,
@@ -275,14 +275,14 @@ def git_tag_cleanup() -> Generator[list[str], None, None]:
 
         # Delete local tag
         # S603, S607: git is a well-known command, safe in test cleanup context
-        subprocess.run(  # noqa: S603
+        subprocess.run(  # noqa: S603  # nosec B603, B607
             ["git", "tag", "-d", tag],  # noqa: S607
             cwd=PROJECT_ROOT,
             capture_output=True,
             check=False,
         )
         # Delete remote tag (already guarded by the startswith check above)
-        subprocess.run(  # noqa: S603
+        subprocess.run(  # noqa: S603  # nosec B603, B607
             ["git", "push", "origin", "--delete", tag],  # noqa: S607
             cwd=PROJECT_ROOT,
             capture_output=True,
@@ -325,7 +325,7 @@ def docker_image_cleanup() -> Generator[list[str], None, None]:
             continue
 
         # S603, S607: docker is a well-known command, safe in test cleanup context
-        subprocess.run(  # noqa: S603
+        subprocess.run(  # noqa: S603  # nosec B603, B607
             ["docker", "rmi", "-f", image],  # noqa: S607
             cwd=PROJECT_ROOT,
             capture_output=True,

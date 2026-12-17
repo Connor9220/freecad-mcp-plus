@@ -39,13 +39,11 @@ class TestListCommands:
         [
             "coderabbit",
             "dev",
-            "docker",
             "documentation",
             "freecad",
             "install",
             "mcp",
             "quality",
-            "release",
             "testing",
         ],
     )
@@ -65,7 +63,6 @@ class TestModulesExist:
         "quality": ["check", "format", "lint", "typecheck", "security"],
         "testing": ["unit", "cov", "quick", "integration"],
         "dev": ["install-deps", "install-pre-commit", "clean"],
-        "docker": ["build", "run", "clean"],
         "documentation": ["build", "serve", "open"],
         "install": [
             "mcp-server",
@@ -76,7 +73,6 @@ class TestModulesExist:
         ],
         "mcp": ["run", "check"],
         "freecad": ["run-gui", "run-headless"],
-        "release": ["status", "list-tags", "latest-versions"],
         "coderabbit": ["install", "review"],
     }
 
@@ -128,12 +124,6 @@ class TestSyntaxValidation:
         "documentation::build-strict",
         "documentation::serve",
         "documentation::open",
-        # Docker commands (dry-run safe)
-        "docker::build",
-        "docker::run",
-        "docker::shell",
-        "docker::inspect",
-        "docker::clean",
         # Install commands
         "install::mcp-server",
         "install::mcp-bridge-workbench",
@@ -144,10 +134,6 @@ class TestSyntaxValidation:
         # FreeCAD commands
         "freecad::run-gui",
         "freecad::run-headless",
-        # Release commands (read-only ones)
-        "release::status",
-        "release::list-tags",
-        "release::latest-versions",
     ]
 
     @pytest.mark.just_syntax

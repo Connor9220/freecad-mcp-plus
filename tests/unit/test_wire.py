@@ -13,7 +13,7 @@ import socket
 import sys
 import threading
 import time
-import xmlrpc.client
+import xmlrpc.client  # nosec B411
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -25,6 +25,7 @@ from freecad_mcp.bridge.socket import SocketBridge
 from freecad_mcp.bridge.xmlrpc import signed_proxy
 
 TOKEN = "test-token-" + "x" * 32
+ANY_ADDRESS = "0.0.0.0"  # noqa: S104  # nosec B104  # test input, nothing binds it
 ROOT = Path(__file__).resolve().parents[2]
 needs_psk = pytest.mark.skipif(
     not wire.psk_available(), reason="TLS-PSK needs Python 3.13+"
@@ -67,7 +68,7 @@ class TestRequestChecker:
             map(wire.is_loopback, ["localhost", "127.0.0.1", "::1", "::ffff:127.0.0.1"])
         )
         assert not any(
-            map(wire.is_loopback, ["192.168.1.5", "0.0.0.0", "example.com", ""])  # noqa: S104
+            map(wire.is_loopback, ["192.168.1.5", ANY_ADDRESS, "example.com", ""])
         )
 
 
@@ -221,7 +222,7 @@ class TestSocket:
 
     @pytest.mark.asyncio
     async def test_wrong_token_is_refused(self, bridge):
-        client = SocketBridge("localhost", bridge.socket_port, auth_token="wrong-token")  # noqa: S106
+        client = SocketBridge("localhost", bridge.socket_port, auth_token="wrong-token")  # noqa: S106  # nosec B106
         with pytest.raises(ConnectionError):
             await client.connect()
 
@@ -312,7 +313,7 @@ def bridge_modules(monkeypatch, tmp_path):
     [
         ("localhost", False, ["localhost"]),
         ("127.0.0.1", False, ["127.0.0.1"]),
-        ("0.0.0.0", True, ["localhost"]),  # noqa: S104
+        (ANY_ADDRESS, True, ["localhost"]),
         ("::", True, ["localhost"]),
         ("192.168.1.20", False, ["localhost"]),
         ("192.168.1.20", True, ["192.168.1.20"]),
@@ -430,7 +431,7 @@ class TestOtherComputers:
 
 
 def test_wildcard():
-    assert all(map(wire.is_wildcard, ["0.0.0.0", "::", " 0.0.0.0 ", "*"]))  # noqa: S104
+    assert all(map(wire.is_wildcard, [ANY_ADDRESS, "::", " 0.0.0.0 ", "*"]))
     assert not any(
         map(wire.is_wildcard, ["localhost", "192.168.1.20", "box.local", ""])
     )

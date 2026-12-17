@@ -2,12 +2,12 @@
 # Use in docs with {{@ variable_name @}} (custom delimiters to avoid Python dict conflicts)
 
 # Project info
-project_name: FreeCAD Robust MCP Suite
+project_name: MCP+
 package_name: freecad-robust-mcp
 docker_image: spkane/freecad-robust-mcp
 
 # URLs
-repo_url: https://github.com/spkane/freecad-robust-mcp-and-more
+repo_url: https://github.com/Connor9220/freecad-mcp-plus
 pypi_url: https://pypi.org/project/freecad-robust-mcp/
 docker_url: https://hub.docker.com/r/spkane/freecad-robust-mcp
 

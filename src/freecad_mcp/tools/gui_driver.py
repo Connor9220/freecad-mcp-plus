@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""GuiDriver tools for FreeCAD Robust MCP Server.
+"""GuiDriver tools for MCP+ server.
 
 Drive the running FreeCAD GUI the way a user would, through the add-on's
 ``guidriver`` package (shipped in ``freecad/MCPPlus/guidriver``, imported as
@@ -69,7 +69,7 @@ async def _call(
 def register_guidriver_tools(
     mcp: Any, get_bridge: Callable[[], Awaitable[Any]]
 ) -> None:
-    """Register GuiDriver tools with the Robust MCP Server."""
+    """Register GuiDriver tools with the MCP+ server."""
 
     @mcp.tool()
     async def gui_run_command(

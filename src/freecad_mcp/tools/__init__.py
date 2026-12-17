@@ -74,10 +74,10 @@ __all__ = [
 
 
 def register_all_tools(mcp: Any, get_bridge_func: Callable[[], Awaitable[Any]]) -> None:
-    """Register all FreeCAD tools with the Robust MCP Server.
+    """Register all FreeCAD tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance (Any due to lack of stubs).
+        mcp: The FastMCP (MCP+ server) instance (Any due to lack of stubs).
         get_bridge_func: Async function returning the active bridge connection.
     """
     register_execution_tools(mcp, get_bridge_func)

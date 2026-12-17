@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""FreeCAD Robust MCP resources for exposing FreeCAD state.
+"""MCP+ resources for exposing FreeCAD state.
 
 This module provides MCP resources that expose FreeCAD's current state
 as read-only data. Resources are URI-addressable data that Claude can
@@ -29,10 +29,10 @@ from typing import Any
 
 
 def register_resources(mcp: Any, get_bridge: Any) -> None:
-    """Register FreeCAD resources with the Robust MCP Server.
+    """Register FreeCAD resources with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 
@@ -579,7 +579,7 @@ Check with: sketch.solve() returns DoF count (0 = fully constrained)""",
 
         This resource provides a complete catalog of all available tools,
         resources, and prompts. Use this to discover what functionality
-        is available when working with the FreeCAD Robust MCP Server.
+        is available when working with the MCP+ server.
 
         Returns:
             JSON string containing:
@@ -589,7 +589,7 @@ Check with: sketch.solve() returns DoF count (0 = fully constrained)""",
                 - examples: Common usage patterns
         """
         capabilities = {
-            "description": "FreeCAD Robust MCP Server - Control FreeCAD via Model Context Protocol",
+            "description": "MCP+ server - Control FreeCAD via Model Context Protocol",
             "tools": {
                 "execution": {
                     "description": "Execute Python code and access console",
@@ -636,7 +636,7 @@ Check with: sketch.solve() returns DoF count (0 = fully constrained)""",
                         },
                         {
                             "name": "get_mcp_server_environment",
-                            "description": "Get Robust MCP Server environment info (instance_id, OS, hostname, FreeCAD connection)",
+                            "description": "Get MCP+ server environment info (instance_id, OS, hostname, FreeCAD connection)",
                             "key_params": [],
                         },
                     ],

@@ -5,6 +5,20 @@ tags `vX.Y.Z`. Notes from before MCP+ (0.6.2 and older) are in
 [freecad/MCPPlus/RELEASE_NOTES.md](freecad/MCPPlus/RELEASE_NOTES.md) and
 [src/freecad_mcp/RELEASE_NOTES.md](src/freecad_mcp/RELEASE_NOTES.md).
 
+## Version 0.8.2 (2026-12-17)
+
+### Changed
+
+- Housekeeping.
+- MCP+ passes the security scan FreeCAD's add-on reports run (bandit) with no findings. Tests use
+  fake paths instead of `/tmp`, and the intentional spots (running sent Python, the token-checked
+  XML-RPC, fixed `subprocess` calls) are marked with their reasons.
+
+### Removed
+
+- The Docker image files and the old PyPI and Docker release recipes, which MCP+ doesn't use.
+- The Safety CLI check, which needed an account.
+
 ## Version 0.8.1 (2026-12-15)
 
 ### Fixed

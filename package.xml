@@ -5,11 +5,11 @@
     <description>Lets AI assistants (Claude Code and other MCP clients) work in your live FreeCAD session, with CAM tools. Based on a collection of other MCP servers and add-ons.</description>
     <icon>freecad/MCPPlus/Resources/Icons/MCPPlus.svg</icon>
 
-    <version>0.8.1</version>
-    <date>2026-12-15</date>
+    <version>0.8.2</version>
+    <date>2026-12-17</date>
 
     <maintainer email="billy@ivdc.com">Billy Huddleston</maintainer>
-    <author email="spkane@gmail.com">Sean P. Kane</author>
+    <author email="billy@ivdc.com">Billy Huddleston</author>
 
     <license file="LICENSE">MIT</license>
 
@@ -38,8 +38,8 @@
 
         <workbench>
             <name>MCP+</name>
-            <version>0.8.1</version>
-            <date>2026-12-15</date>
+            <version>0.8.2</version>
+            <date>2026-12-17</date>
             <description>MCP+ bridge workbench for AI assistant integration with FreeCAD. Uses the Model Context Protocol (MCP) to connect AI assistants like Claude Code and Cursor to FreeCAD. Works in both GUI mode (with full visual features including screenshots, colors, and camera control) and headless mode (for automation and CI/CD). Provides toolbar commands to start, stop, and monitor the MCP bridge server. Supports XML-RPC and JSON-RPC protocols with 150+ CAD tools.</description>
             <classname>MCPPlusWorkbench</classname>
             <icon>freecad/MCPPlus/Resources/Icons/MCPPlus.svg</icon>

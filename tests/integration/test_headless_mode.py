@@ -1,4 +1,4 @@
-"""Integration tests for FreeCAD Robust MCP Bridge functionality.
+"""Integration tests for MCP+ bridge functionality.
 
 These tests verify that the MCP bridge works correctly with FreeCAD, including
 object creation, manipulation, and export functionality. Most tests work in
@@ -24,7 +24,7 @@ import pytest
 from tests.integration.conftest import requires_headless
 
 if TYPE_CHECKING:
-    import xmlrpc.client
+    import xmlrpc.client  # nosec B411
     from collections.abc import Generator
 
 # Mark all tests in this module as integration tests

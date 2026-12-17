@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""PartDesign tools for FreeCAD Robust MCP Server.
+"""PartDesign tools for MCP+ server.
 
 This module provides tools for the PartDesign workbench, enabling
 parametric solid modeling operations like Pad, Pocket, Fillet, etc.
@@ -19,10 +19,10 @@ from typing import Any
 def register_partdesign_tools(
     mcp: Any, get_bridge: Callable[[], Awaitable[Any]]
 ) -> None:
-    """Register PartDesign-related tools with the Robust MCP Server.
+    """Register PartDesign-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 

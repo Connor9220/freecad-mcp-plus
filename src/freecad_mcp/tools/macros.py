@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Macro management tools for FreeCAD Robust MCP Server.
+"""Macro management tools for MCP+ server.
 
 This module provides tools for managing FreeCAD macros:
 listing, running, creating, and editing macros.
@@ -19,10 +19,10 @@ from freecad_mcp.tools.execution import RUN_FILE_CODE
 
 
 def register_macro_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register macro-related tools with the Robust MCP Server.
+    """Register macro-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 

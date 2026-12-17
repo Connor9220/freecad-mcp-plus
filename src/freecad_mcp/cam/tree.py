@@ -14,7 +14,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
 
 CAM_SRC = "src/Mod/CAM"
@@ -24,7 +24,7 @@ WORKTREE = "worktree"  # pseudo-ref: the files on disk
 
 def _git(repo: Path, *args: str, check: bool = True) -> str:
     """Run git in repo and return stdout."""
-    r = subprocess.run(  # noqa: S603 - fixed argv, no shell
+    r = subprocess.run(  # noqa: S603 - fixed argv, no shell  # nosec B603, B607
         ["git", "-C", str(repo), *args],  # noqa: S607 - git from PATH, like the rest of the tooling
         capture_output=True,
         text=True,
@@ -37,7 +37,7 @@ def _git(repo: Path, *args: str, check: bool = True) -> str:
 
 def _git_bytes(repo: Path, spec: str) -> bytes | None:
     """Contents of ref:path, or None when it does not exist."""
-    r = subprocess.run(  # noqa: S603 - fixed argv, no shell
+    r = subprocess.run(  # noqa: S603 - fixed argv, no shell  # nosec B603, B607
         ["git", "-C", str(repo), "show", spec],  # noqa: S607
         capture_output=True,
         check=False,

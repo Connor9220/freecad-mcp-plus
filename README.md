@@ -40,6 +40,20 @@ The rest of this README is adapted from the original server's documentation.
 
 ## What's new
 
+### 0.8.2 (2026-12-17)
+
+#### Changed
+
+- Housekeeping.
+- MCP+ passes the security scan FreeCAD's add-on reports run (bandit) with no findings. Tests use
+  fake paths instead of `/tmp`, and the intentional spots (running sent Python, the token-checked
+  XML-RPC, fixed `subprocess` calls) are marked with their reasons.
+
+#### Removed
+
+- The Docker image files and the old PyPI and Docker release recipes, which MCP+ doesn't use.
+- The Safety CLI check, which needed an account.
+
 ### 0.8.1 (2026-12-15)
 
 #### Fixed
@@ -70,33 +84,6 @@ The rest of this README is adapted from the original server's documentation.
   that comes and goes doesn't count.
 - A field named by its label is the widget next to that label in the layout. The label's buddy
   is no longer looked at.
-
-### 0.8.0 (2026-12-14)
-
-#### Added
-
-- **GUI steps** (`gui_steps`): plays a list of GUI steps (toolbar buttons, menus, tree items, task panel
-  fields, sketch points, keys, typing) in one call, two ways:
-  - `mode="qt"` (default): fast, through FreeCAD and Qt, no mouse.
-  - `mode="mouse"`: the real pointer and keyboard, so you can watch it work. Pace `fast`
-    (default), or `teach` / `demo` with a caption for each step; press Space to pause.
-- Every action is checked against what FreeCAD shows (input hint, undo, edit mode, task panel,
-  dialogs, Report view), and a step can say what it expects. A failed step reports what FreeCAD
-  showed before and after it.
-- **GUI state** (`gui_state`): what FreeCAD's GUI shows right now, with notes on driving this FreeCAD version.
-- **Recording** (`gui_record_start`, `gui_record_stop`): record FreeCAD's display into an .mp4 while any
-  tool works (X11, needs ffmpeg). `gui_steps` can record a run too.
-- Mouse runs work in a Wayland session through `/dev/uinput` (needs write access to it).
-
-#### Changed
-
-- A mouse run, recording your screen and `python` steps ask first, like the AI's code ("This
-  session" or "Always" stops the asking). Mode `qt` doesn't ask, and refuses typing into the
-  Python console or running macros.
-
-#### Removed
-
-- `cam_record_demo`: `gui_steps` with `record` replaces it.
 
 Older versions: [CHANGELOG.md](https://github.com/Connor9220/freecad-mcp-plus/blob/main/CHANGELOG.md).
 
@@ -171,13 +158,12 @@ repository's **Security** tab) rather than a public issue. See [SECURITY.md](SEC
 
 - [MCP+](#mcp)
   - [What's new](#whats-new)
+    - [0.8.2 (2026-12-17)](#082-2026-12-17)
+      - [Changed](#changed)
+      - [Removed](#removed)
     - [0.8.1 (2026-12-15)](#081-2026-12-15)
       - [Fixed](#fixed)
-      - [Changed](#changed)
-    - [0.8.0 (2026-12-14)](#080-2026-12-14)
-      - [Added](#added)
       - [Changed](#changed-1)
-      - [Removed](#removed)
   - [Security and your data](#security-and-your-data)
   - [Table of Contents](#table-of-contents)
   - [Features](#features)

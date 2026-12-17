@@ -130,16 +130,16 @@ class TestMacroTools:
                 ),
             ]
         )
-        args = {"output_dir": "/tmp", "format": "step"}
+        args = {"output_dir": "/fake", "format": "step"}
 
         result = await register_tools["run_macro"](macro_name="CustomMacro", args=args)
 
         assert result["success"] is True
         run_code = mock_bridge.execute_python.call_args_list[1].args[0]
         namespace = {"FreeCAD": None, "App": None, "FreeCADGui": None, "Gui": None}
-        exec(run_code, namespace)  # noqa: S102 - the generated wrapper, harmless source
+        exec(run_code, namespace)  # noqa: S102 - the generated wrapper, harmless source  # nosec B102
         assert namespace["_ns"]["_seen"] == (
-            "/tmp",
+            "/fake",
             "step",
             "/macros/ExportSTL.FCMacro",
         )

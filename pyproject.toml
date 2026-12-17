@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [
-    { name = "Sean P. Kane", email = "spkane@gmail.com" }
+    { name = "Billy Huddleston", email = "billy@ivdc.com" }
 ]
 maintainers = [
     { name = "Billy Huddleston", email = "billy@ivdc.com" }
@@ -76,7 +76,6 @@ dev = [
     "PySide6-stubs>=6.7.0",
     # Security scanning
     "bandit[toml]>=1.8.0",
-    "safety>=3.2.0",
     "detect-secrets>=1.5.0",
     # Pre-commit and commit conventions
     "pre-commit>=4.0.0",
@@ -365,14 +364,12 @@ show_missing = true
 fail_under = 80
 
 [tool.bandit]
-exclude_dirs = ["tests", "docs"]
+# The same scan as FreeCAD's Addon-Reports: the whole repo, tests included, with only its two
+# skips. Intentional lines carry "# nosec Bxxx  # reason" instead of a skip here.
+exclude_dirs = [".venv", "site"]
 skips = [
     "B101",  # Allow asserts
-    "B102",  # exec is required for FreeCAD Python execution
-    "B104",  # Binding to 0.0.0.0 is intentional for container/network access
     "B110",  # try-except-pass used for optional cleanup
-    "B112",  # try-except-continue used for iterating over faces safely
-    "B411",  # XML-RPC is required for FreeCAD compatibility
 ]
 
 [tool.codespell]
@@ -383,8 +380,5 @@ ignore-words-list = "crate"
 name = "cz_conventional_commits"
 version_scheme = "semver2"
 major_version_zero = true
-# Note: This project uses component-specific tags for releases:
-#   - robust-mcp-server-vX.Y.Z      (MCP server: PyPI, Docker, GitHub release)
-#   - robust-mcp-workbench-vX.Y.Z   (FreeCAD workbench)
-# Use `just release::tag-<component> <version>` to create release tags.
+# Note: MCP+ releases the add-on and its MCP server together, with one tag: vX.Y.Z.
 # Commitizen is used for commit message validation and changelog generation.

@@ -6,6 +6,8 @@ import pytest
 
 from freecad_mcp.bridge.base import ConnectionStatus, ExecutionResult
 
+JOB_ID = "abc"  # what the bridge hands back for a run that timed out
+
 
 class TestExecutionTools:
     """Tests for Python execution tools."""
@@ -319,13 +321,13 @@ class TestPagedExecutionTools:
                 stderr="Still running",
                 execution_time_ms=1000,
                 error_type="TimeoutError",
-                job_token="abc",  # noqa: S106 - a job id, not a secret
+                job_token=JOB_ID,
             )
         )
         result = await tools["execute_python"](
             code="slow()", timeout_ms=1000, echo=True
         )
-        assert result["job_token"] == "abc"  # noqa: S105
+        assert result["job_token"] == JOB_ID
         assert result["still_running"] is True
         bridge.execute_python.assert_called_once_with("slow()", 1000, True, False)
 
@@ -346,8 +348,8 @@ class TestPagedExecutionTools:
         """get_output_page asks the bridge for the page."""
         tools, bridge = tools_and_bridge
         bridge.get_output_page = AsyncMock(return_value={"page": [], "has_more": False})
-        await tools["get_output_page"](job_token="abc", page_no=2, wait_ms=500)  # noqa: S106
-        bridge.get_output_page.assert_called_once_with("abc", 2, 500)
+        await tools["get_output_page"](job_token=JOB_ID, page_no=2, wait_ms=500)
+        bridge.get_output_page.assert_called_once_with(JOB_ID, 2, 500)
 
     @pytest.mark.asyncio
     async def test_execute_python_file_runs_as_main(self, tools_and_bridge, tmp_path):
@@ -356,7 +358,7 @@ class TestPagedExecutionTools:
 
         async def run(code, *_args):
             namespace = {"FreeCAD": None, "App": None, "FreeCADGui": None, "Gui": None}
-            exec(code, namespace)  # noqa: S102 - runs the generated wrappers on a temp file
+            exec(code, namespace)  # noqa: S102 - runs the generated wrappers on a temp file  # nosec B102
             return ExecutionResult(
                 success=True,
                 result=namespace.get("_result_"),
@@ -388,7 +390,7 @@ class TestPagedExecutionTools:
 
         async def run(code, *_args):
             namespace = {"FreeCAD": None, "App": None, "FreeCADGui": None, "Gui": None}
-            exec(code, namespace)  # noqa: S102 - runs the generated wrappers on a temp file
+            exec(code, namespace)  # noqa: S102 - runs the generated wrappers on a temp file  # nosec B102
             return ExecutionResult(
                 success=True,
                 result=namespace.get("_result_"),

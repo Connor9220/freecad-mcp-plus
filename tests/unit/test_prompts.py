@@ -1,4 +1,4 @@
-"""Tests for FreeCAD Robust MCP prompts."""
+"""Tests for MCP+ prompts."""
 
 from collections.abc import Callable
 from typing import Any
@@ -8,7 +8,7 @@ import pytest
 
 
 class TestFreecadPrompts:
-    """Tests for FreeCAD Robust MCP prompts."""
+    """Tests for MCP+ prompts."""
 
     @pytest.fixture
     def mock_mcp(self) -> MagicMock:

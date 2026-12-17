@@ -1349,7 +1349,8 @@ class Run:
         def run_code():
             self.ns["doc"] = FreeCAD.ActiveDocument
             try:
-                exec(compile(str(code), f"<step {self.i}>", "exec"), self.ns)  # noqa: S102
+                compiled = compile(str(code), f"<step {self.i}>", "exec")
+                exec(compiled, self.ns)  # noqa: S102  # nosec B102  # a python step runs its own code
             except Exception:
                 self.error("python: " + traceback.format_exc(limit=3).strip()[-800:])
 

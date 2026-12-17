@@ -16,7 +16,7 @@ install-deps:
     @echo ""
     @echo "Dependencies installed!"
     @echo ""
-    @echo "To run the Robust MCP Server:"
+    @echo "To run the MCP+ server:"
     @echo "  just mcp::run              # stdio mode"
     @echo "  just mcp::run-debug        # with debug logging"
     @echo "  just mcp::run-http         # HTTP mode for remote access"
@@ -62,7 +62,7 @@ clean:
 
 # Open Python REPL with project modules available
 repl:
-    cd {{project_root}} && uv run python -c "import freecad_mcp; print('FreeCAD Robust MCP loaded')" && uv run python
+    cd {{project_root}} && uv run python -c "import freecad_mcp; print('MCP+ loaded')" && uv run python
 
 # Show project structure (tree view, requires 'tree' command)
 tree:

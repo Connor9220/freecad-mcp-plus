@@ -1,6 +1,6 @@
 # Architecture
 
-This document provides a technical overview of the FreeCAD Robust MCP Server architecture.
+This document provides a technical overview of the MCP+ server architecture.
 
 For the full architecture document with design decisions and rationale, see [Detailed Architecture](architecture-detailed.md).
 
@@ -8,7 +8,7 @@ For the full architecture document with design decisions and rationale, see [Det
 
 ## Overview
 
-The FreeCAD Robust MCP Server follows a **Bridge with Adapter** pattern:
+The MCP+ server follows a **Bridge with Adapter** pattern:
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐

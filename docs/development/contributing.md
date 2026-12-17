@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in contributing to FreeCAD Robust MCP Server!
+Thank you for your interest in contributing to MCP+ server!
 
 ---
 
@@ -15,8 +15,8 @@ Thank you for your interest in contributing to FreeCAD Robust MCP Server!
 ### Initial Setup
 
 ```bash
-git clone https://github.com/spkane/freecad-robust-mcp-and-more.git
-cd freecad-robust-mcp-and-more
+git clone https://github.com/Connor9220/freecad-mcp-plus.git
+cd freecad-mcp-plus
 
 # Install mise if not already installed
 curl https://mise.run | sh
@@ -26,22 +26,6 @@ mise trust
 mise install
 just setup
 ```
-
-### Safety CLI Account (Required for Security Scanning)
-
-This project uses [Safety CLI](https://safetycli.com/) for dependency vulnerability scanning. Safety requires a **free account** for the `safety scan` command used in pre-commit hooks.
-
-```bash
-# Register for a free account (interactive)
-uv run safety auth
-
-# Or login if you already have an account
-uv run safety auth --login
-```
-
-**Note:** Authentication is stored locally and only needs to be done once per machine. If you skip this step, the `safety` pre-commit hook will fail with an authentication prompt.
-
-**CI/CD:** Safety runs in CI using the `SAFETY_API_KEY` repository secret.
 
 ### Running Tests
 
@@ -80,7 +64,7 @@ just quality::security
 ## Project Structure
 
 ```text
-freecad-robust-mcp-and-more/
+freecad-mcp-plus/
 ├── src/freecad_mcp/           # Main package
 │   ├── bridge/                # FreeCAD connection bridges
 │   ├── tools/                 # MCP tool implementations
@@ -213,10 +197,10 @@ Currently, embedded mode has only mocked unit tests. Adding live integration tes
 
 ## Getting Help
 
-- **Issues:** [GitHub Issues](https://github.com/spkane/freecad-robust-mcp-and-more/issues)
+- **Issues:** [GitHub Issues](https://github.com/Connor9220/freecad-mcp-plus/issues)
 
 ---
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](https://github.com/spkane/freecad-robust-mcp-and-more/blob/main/LICENSE) for details.
+This project is licensed under the MIT License. See [LICENSE](https://github.com/Connor9220/freecad-mcp-plus/blob/main/LICENSE) for details.

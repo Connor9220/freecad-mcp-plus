@@ -1,12 +1,12 @@
-# FreeCAD Robust MCP Server Tools Reference
+# MCP+ Server Tools Reference
 
-This document provides a comprehensive reference for all MCP tools available in the FreeCAD Robust MCP Server.
+This document provides a comprehensive reference for all MCP tools available in the MCP+ server.
 
 ---
 
 ## Overview
 
-The FreeCAD Robust MCP Server exposes tools organized into the following categories:
+The MCP+ server exposes tools organized into the following categories:
 
 | Category                        | Description                      | Tool Count |
 | ------------------------------- | -------------------------------- | ---------- |
@@ -83,7 +83,7 @@ get_console_output(lines: int = 100) -> list[str]
 
 ### get_mcp_server_environment
 
-Get environment information about the Robust MCP Server process. Useful for identifying the Robust MCP Server instance via the unique `instance_id`.
+Get environment information about the MCP+ server process. Useful for identifying the MCP+ server instance via the unique `instance_id`.
 
 ```python
 get_mcp_server_environment() -> dict

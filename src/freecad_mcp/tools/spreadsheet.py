@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Spreadsheet tools for FreeCAD Robust MCP Server.
+"""Spreadsheet tools for MCP+ server.
 
 This module provides tools for the Spreadsheet workbench, enabling
 parametric design through cell values that can drive model dimensions.
@@ -15,14 +15,14 @@ from typing import Any
 def register_spreadsheet_tools(
     mcp: Any, get_bridge: Callable[[], Awaitable[Any]]
 ) -> None:
-    """Register Spreadsheet-related tools with the Robust MCP Server.
+    """Register Spreadsheet-related tools with the MCP+ server.
 
     Registers tools for creating and manipulating FreeCAD spreadsheets,
     enabling parametric design through cell values that can drive model
     dimensions via expressions.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
 
     Returns:

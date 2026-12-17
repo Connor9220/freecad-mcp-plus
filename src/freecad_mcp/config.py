@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Configuration management for FreeCAD Robust MCP Server.
+"""Configuration management for MCP+ server.
 
-This module handles all configuration settings for the Robust MCP Server,
+This module handles all configuration settings for the MCP+ server,
 including FreeCAD connection settings, execution limits, and logging.
 """
 
@@ -32,7 +32,7 @@ class TransportType(str, Enum):
 
 
 class ServerConfig(BaseSettings):
-    """Configuration for the FreeCAD Robust MCP Server.
+    """Configuration for the MCP+ server.
 
     Settings are loaded from environment variables with the FREECAD_ prefix.
     For example, FREECAD_MODE sets the mode field.

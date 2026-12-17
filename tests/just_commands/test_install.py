@@ -66,7 +66,7 @@ class TestInstallRuntime:
 
         # Verify installation
         status_result = just.run("install::status", timeout=60)
-        assert "Robust MCP Server" in status_result.stdout
+        assert "MCP+ server" in status_result.stdout
 
         # Uninstall
         uninstall_result = just.run("install::uninstall-mcp-server", timeout=60)

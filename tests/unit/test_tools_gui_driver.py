@@ -105,7 +105,8 @@ def _run_sent(code, module):
                 sys.modules[".".join(parents[: i + 2])],
             )
         ns = {}
-        exec(compile(code, "<guidriver>", "exec"), ns)  # noqa: S102
+        compiled = compile(code, "<guidriver>", "exec")
+        exec(compiled, ns)  # noqa: S102  # nosec B102
     finally:
         for n, m in saved.items():
             if m is None:

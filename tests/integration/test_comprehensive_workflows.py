@@ -1,4 +1,4 @@
-"""Comprehensive integration tests for FreeCAD Robust MCP workflows.
+"""Comprehensive integration tests for MCP+ workflows.
 
 These tests verify complex, real-world scenarios that chain multiple tools
 together, testing the full workflow from document creation through validation
@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 if TYPE_CHECKING:
-    import xmlrpc.client
+    import xmlrpc.client  # nosec B411
     from collections.abc import Generator
 
 # Mark all tests in this module as integration tests

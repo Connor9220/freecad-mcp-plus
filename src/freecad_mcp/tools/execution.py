@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Execution tools for FreeCAD Robust MCP Server.
+"""Execution tools for MCP+ server.
 
 This module provides tools for executing Python code in FreeCAD's context,
 getting version information, and accessing the console.
@@ -68,10 +68,10 @@ def _execution_dict(result: ExecutionResult) -> dict[str, Any]:
 def register_execution_tools(
     mcp: Any, get_bridge: Callable[[], Awaitable[Any]]
 ) -> None:
-    """Register execution-related tools with the Robust MCP Server.
+    """Register execution-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 

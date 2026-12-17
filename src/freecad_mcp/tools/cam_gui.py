@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""GUI state tools for FreeCAD Robust MCP Server.
+"""GUI state tools for MCP+ server.
 
 - gui_health: what the running FreeCAD GUI is doing right now.
 - gui_reset: bring it back to a known state the way a user would.
@@ -30,7 +30,7 @@ async def _run(
 
 
 def register_gui_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register GUI state tools with the Robust MCP Server."""
+    """Register GUI state tools with the MCP+ server."""
 
     @mcp.tool()
     async def gui_health(include_report: bool = True) -> dict[str, Any]:

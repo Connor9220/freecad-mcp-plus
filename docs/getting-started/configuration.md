@@ -1,6 +1,6 @@
 # Configuration
 
-Configure the FreeCAD Robust MCP Server using environment variables and MCP client settings.
+Configure the MCP+ server using environment variables and MCP client settings.
 
 ---
 
@@ -19,7 +19,7 @@ Configure the FreeCAD Robust MCP Server using environment variables and MCP clie
 
 ## Connection Modes
 
-The Robust MCP Server supports three connection modes:
+The MCP+ server supports three connection modes:
 
 | Mode       | Description                                 | Platform Support                          |
 | ---------- | ------------------------------------------- | ----------------------------------------- |
@@ -50,7 +50,7 @@ freecad-mcp
 !!! warning "Linux Only"
 Embedded mode only works on Linux. On macOS and Windows, it will crash because FreeCAD's `FreeCAD.so` library links to its bundled Python, which conflicts with external Python interpreters.
 
-Embedded mode imports FreeCAD directly into the Robust MCP Server process for fastest execution.
+Embedded mode imports FreeCAD directly into the MCP+ server process for fastest execution.
 
 ```bash
 export FREECAD_MODE=embedded
@@ -88,7 +88,7 @@ If installed from source with mise/uv:
   "mcpServers": {
     "freecad": {
       "command": "/path/to/mise/shims/uv",
-      "args": ["run", "--project", "/path/to/freecad-robust-mcp-and-more", "freecad-mcp"],
+      "args": ["run", "--project", "/path/to/FreeCAD/Mod/freecad-mcp-plus", "freecad-mcp"],
       "env": {
         "FREECAD_MODE": "xmlrpc"
       }
@@ -190,7 +190,7 @@ If auto-loading isn't configured, you can always ask the AI to:
 
 ## GUI vs Headless Mode
 
-FreeCAD can run in two modes, and the Robust MCP Server works with both:
+FreeCAD can run in two modes, and the MCP+ server works with both:
 
 | Feature                  | Headless Mode | GUI Mode |
 | ------------------------ | ------------- | -------- |

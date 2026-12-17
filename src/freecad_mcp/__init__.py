@@ -2,14 +2,14 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""FreeCAD Robust MCP Server - AI assistant integration for FreeCAD.
+"""MCP+ server - AI assistant integration for FreeCAD.
 
 This package provides an MCP (Model Context Protocol) server that enables
 integration between AI assistants (Claude, GPT, etc.) and FreeCAD, allowing
 AI-assisted development and debugging of 3D models, macros, and workbenches.
 
 Example:
-    Run the Robust MCP Server::
+    Run the MCP+ server::
 
         $ freecad-mcp
 
@@ -34,8 +34,8 @@ except PackageNotFoundError:
     except ImportError:
         __version__ = "0.0.0.dev0+unknown"
 
-__author__ = "Sean P. Kane"
-__email__ = "spkane@gmail.com"
+__author__ = "Billy Huddleston"
+__email__ = "billy@ivdc.com"
 
 from freecad_mcp.server import mcp
 

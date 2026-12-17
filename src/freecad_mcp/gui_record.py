@@ -17,7 +17,7 @@ import contextlib
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import tempfile
 import time
 from pathlib import Path
@@ -52,7 +52,7 @@ def is_nested(display: str | None) -> bool:
 
 
 def _run(cmd: list[str], timeout: float) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603 - fixed tool, no shell
+    return subprocess.run(  # noqa: S603 - fixed tool, no shell  # nosec B603
         cmd, capture_output=True, text=True, timeout=timeout, check=False
     )
 
@@ -114,7 +114,7 @@ class Recorder:
             "-pix_fmt", "yuv420p", str(self.path),
         ]  # fmt: skip
         with self.log.open("wb") as err:
-            self.proc = subprocess.Popen(  # noqa: S603 - fixed tool, no shell
+            self.proc = subprocess.Popen(  # noqa: S603 - fixed tool, no shell  # nosec B603
                 cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err
             )
         self.t_popen = time.time()

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""CAM model tools for FreeCAD Robust MCP Server.
+"""CAM model tools for MCP+ server.
 
 - cam_find_geometry: sub-element names (Face12, Edge7) of a model or job clone
   that match geometric rules, with the data needed to pick the right one.
@@ -33,7 +33,7 @@ async def _run(
 
 
 def register_model_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register CAM model/fixture tools with the Robust MCP Server."""
+    """Register CAM model/fixture tools with the MCP+ server."""
 
     @mcp.tool()
     async def cam_find_geometry(

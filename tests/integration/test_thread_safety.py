@@ -1,4 +1,4 @@
-"""Thread safety tests for FreeCAD Robust MCP Bridge.
+"""Thread safety tests for MCP+ bridge.
 
 These tests verify that code execution happens on the correct thread
 depending on FreeCAD's mode (GUI vs headless).
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-import xmlrpc.client
+import xmlrpc.client  # nosec B411
 from typing import Any
 
 import pytest

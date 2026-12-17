@@ -24,13 +24,11 @@ class TestMainSyntax:
         "list-all",
         "list-coderabbit",
         "list-dev",
-        "list-docker",
         "list-documentation",
         "list-freecad",
         "list-install",
         "list-mcp",
         "list-quality",
-        "list-release",
         "list-testing",
     ]
 
@@ -59,13 +57,11 @@ class TestMainRuntime:
         [
             "coderabbit",
             "dev",
-            "docker",
             "documentation",
             "freecad",
             "install",
             "mcp",
             "quality",
-            "release",
             "testing",
         ],
     )
@@ -82,6 +78,6 @@ class TestMainRuntime:
         result = just.run("list-all", timeout=10)
         assert result.success, f"list-all failed: {result.stderr}"
         # Should include module headers (using : separator for headers)
-        module_headers = ["quality:", "testing:", "dev:", "docker:"]
+        module_headers = ["quality:", "testing:", "dev:", "mcp:"]
         found_modules = sum(1 for header in module_headers if header in result.stdout)
         assert found_modules >= 2, "list-all should show commands from multiple modules"

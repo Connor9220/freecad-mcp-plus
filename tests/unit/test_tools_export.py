@@ -50,7 +50,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.step",
+                    "path": "/fake/output.step",
                     "object_count": 2,
                 },
                 stdout="",
@@ -61,11 +61,11 @@ class TestExportTools:
 
         export_step = register_tools["export_step"]
         result = await export_step(
-            file_path="/tmp/output.step", object_names=["Box", "Cylinder"]
+            file_path="/fake/output.step", object_names=["Box", "Cylinder"]
         )
 
         assert result["success"] is True
-        assert result["path"] == "/tmp/output.step"
+        assert result["path"] == "/fake/output.step"
         assert result["object_count"] == 2
         mock_bridge.execute_python.assert_called_once()
 
@@ -77,7 +77,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.step",
+                    "path": "/fake/output.step",
                     "object_count": 5,
                 },
                 stdout="",
@@ -87,7 +87,7 @@ class TestExportTools:
         )
 
         export_step = register_tools["export_step"]
-        result = await export_step(file_path="/tmp/output.step")
+        result = await export_step(file_path="/fake/output.step")
 
         assert result["success"] is True
         assert result["object_count"] == 5
@@ -100,7 +100,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.stl",
+                    "path": "/fake/output.stl",
                     "object_count": 1,
                 },
                 stdout="",
@@ -110,10 +110,10 @@ class TestExportTools:
         )
 
         export_stl = register_tools["export_stl"]
-        result = await export_stl(file_path="/tmp/output.stl", object_names=["Box"])
+        result = await export_stl(file_path="/fake/output.stl", object_names=["Box"])
 
         assert result["success"] is True
-        assert result["path"] == "/tmp/output.stl"
+        assert result["path"] == "/fake/output.stl"
         mock_bridge.execute_python.assert_called_once()
 
     @pytest.mark.asyncio
@@ -124,7 +124,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/fine.stl",
+                    "path": "/fake/fine.stl",
                     "object_count": 1,
                 },
                 stdout="",
@@ -134,7 +134,7 @@ class TestExportTools:
         )
 
         export_stl = register_tools["export_stl"]
-        result = await export_stl(file_path="/tmp/fine.stl", mesh_tolerance=0.01)
+        result = await export_stl(file_path="/fake/fine.stl", mesh_tolerance=0.01)
 
         assert result["success"] is True
         mock_bridge.execute_python.assert_called_once()
@@ -147,7 +147,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.3mf",
+                    "path": "/fake/output.3mf",
                     "object_count": 1,
                 },
                 stdout="",
@@ -157,7 +157,7 @@ class TestExportTools:
         )
 
         export_3mf = register_tools["export_3mf"]
-        result = await export_3mf(file_path="/tmp/output.3mf")
+        result = await export_3mf(file_path="/fake/output.3mf")
 
         assert result["success"] is True
         mock_bridge.execute_python.assert_called_once()
@@ -170,7 +170,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.obj",
+                    "path": "/fake/output.obj",
                     "object_count": 1,
                 },
                 stdout="",
@@ -180,7 +180,7 @@ class TestExportTools:
         )
 
         export_obj = register_tools["export_obj"]
-        result = await export_obj(file_path="/tmp/output.obj")
+        result = await export_obj(file_path="/fake/output.obj")
 
         assert result["success"] is True
         mock_bridge.execute_python.assert_called_once()
@@ -193,7 +193,7 @@ class TestExportTools:
                 success=True,
                 result={
                     "success": True,
-                    "path": "/tmp/output.iges",
+                    "path": "/fake/output.iges",
                     "object_count": 1,
                 },
                 stdout="",
@@ -203,7 +203,7 @@ class TestExportTools:
         )
 
         export_iges = register_tools["export_iges"]
-        result = await export_iges(file_path="/tmp/output.iges")
+        result = await export_iges(file_path="/fake/output.iges")
 
         assert result["success"] is True
         mock_bridge.execute_python.assert_called_once()
@@ -226,7 +226,7 @@ class TestExportTools:
         )
 
         import_step = register_tools["import_step"]
-        result = await import_step(file_path="/tmp/input.step")
+        result = await import_step(file_path="/fake/input.step")
 
         assert result["success"] is True
         assert result["document"] == "Imported"
@@ -251,7 +251,7 @@ class TestExportTools:
         )
 
         import_stl = register_tools["import_stl"]
-        result = await import_stl(file_path="/tmp/input.stl")
+        result = await import_stl(file_path="/fake/input.stl")
 
         assert result["success"] is True
         assert result["object"] == "Mesh001"
@@ -298,7 +298,7 @@ class TestExportTools:
         )
 
         import_step = register_tools["import_step"]
-        result = await import_step(file_path="/tmp/part.step", doc_name="MyDoc")
+        result = await import_step(file_path="/fake/part.step", doc_name="MyDoc")
 
         assert result["success"] is True
         assert result["document"] == "MyDoc"

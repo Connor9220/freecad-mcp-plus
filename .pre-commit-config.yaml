@@ -14,7 +14,6 @@ repos:
       - id: trailing-whitespace
         exclude: \.md$  # Allow trailing spaces in markdown for line breaks
       - id: end-of-file-fixer
-        exclude: \.safety-project\.ini$  # Safety CLI manages its own formatting
       - id: check-xml
       - id: check-yaml
         args: [--unsafe]
@@ -80,24 +79,10 @@ repos:
     rev: 1.9.2
     hooks:
       - id: bandit
-        args: [-c, pyproject.toml, -r, src, macros]
+        args: [-c, pyproject.toml]
         additional_dependencies: ["bandit[toml]"]
         types: [text]
         files: \.(py|FCMacro)$
-
-  # Safety - Dependency vulnerability scanning
-  # Checks installed packages against known security vulnerabilities
-  # Local: Requires free safetycli.com account. Run `uv run safety auth` first.
-  # CI: Uses SAFETY_API_KEY secret passed via environment variable.
-  # Config: .safety-policy.yml (excludes .venv, node_modules, etc.)
-  - repo: local
-    hooks:
-      - id: safety
-        name: safety (dependency vulnerabilities)
-        entry: uv run safety scan --policy-file .safety-policy.yml --detailed-output
-        language: system
-        pass_filenames: false
-        files: ^(pyproject\.toml|uv\.lock|\.safety-policy\.yml)$
 
   # ==========================================================================
   # Secrets Detection - Multi-Layer Approach

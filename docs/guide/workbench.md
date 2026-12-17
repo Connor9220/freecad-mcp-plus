@@ -1,6 +1,6 @@
-# Robust MCP Bridge Workbench
+# MCP+ workbench
 
-The Robust MCP Bridge Workbench is a FreeCAD addon that provides the server-side connection point for the Robust MCP Server. It runs inside FreeCAD and exposes XML-RPC and JSON-RPC interfaces.
+The MCP+ workbench is a FreeCAD addon that provides the server-side connection point for the MCP+ server. It runs inside FreeCAD and exposes XML-RPC and JSON-RPC interfaces.
 
 ---
 
@@ -22,13 +22,13 @@ The workbench provides:
 
 1. Open FreeCAD
 1. Go to **Tools > Addon Manager**
-1. Search for "FreeCAD Robust MCP Suite" or "Robust MCP Bridge"
+1. Search for "MCP+"
 1. Click **Install**
 1. Restart FreeCAD
 
 ### Manual Installation
 
-Download from [GitHub Releases](https://github.com/spkane/freecad-robust-mcp-and-more/releases) and extract to your FreeCAD Mod directory:
+Download from [GitHub Releases](https://github.com/Connor9220/freecad-mcp-plus/releases) and extract to your FreeCAD Mod directory:
 
 - **Linux:** `~/.local/share/FreeCAD/Mod/freecad/MCPPlus/`
 - **macOS:** `~/Library/Application Support/FreeCAD/Mod/freecad/MCPPlus/`
@@ -123,7 +123,7 @@ Press Ctrl+C to stop.
 | Interactive selection    | Yes      | **No**        |
 
 !!! info "GUI-Only Features"
-When a GUI-only feature is requested in headless mode, the Robust MCP Server returns a structured error response instead of crashing: `{"success": false, "error": "GUI not available - screenshots cannot be captured in headless mode"}`
+When a GUI-only feature is requested in headless mode, the MCP+ server returns a structured error response instead of crashing: `{"success": false, "error": "GUI not available - screenshots cannot be captured in headless mode"}`
 
 ---
 
@@ -148,7 +148,7 @@ The workbench has its own preferences that control how the bridge runs inside Fr
 
 ### MCP Server Configuration (Client Side)
 
-The external Robust MCP Server (used by Claude Code, etc.) is configured separately using environment variables. **These must match the workbench ports:**
+The external MCP+ server (used by Claude Code, etc.) is configured separately using environment variables. **These must match the workbench ports:**
 
 | Environment Variable  | Description                                    | Default     |
 | --------------------- | ---------------------------------------------- | ----------- |
@@ -189,7 +189,7 @@ Example MCP client configuration with custom ports:
 ┌─────────────────────────────────────────────────────────────┐
 │                    FreeCAD (GUI or Headless)                │
 │  ┌───────────────────────────────────────────────────────┐  │
-│  │           Robust MCP Bridge Workbench/Plugin          │  │
+│  │           MCP+ workbench/Plugin          │  │
 │  │  ┌─────────────────┐  ┌─────────────────┐             │  │
 │  │  │ XML-RPC Server  │  │ Socket Server   │             │  │
 │  │  │   (port 9875)   │  │   (port 9876)   │             │  │
@@ -213,7 +213,7 @@ Example MCP client configuration with custom ports:
                            │ Network (localhost)
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│           FreeCAD Robust MCP Server (External Process)      │
+│           MCP+ server (External Process)      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -233,14 +233,14 @@ The workbench uses a **queue-based thread safety system** to ensure FreeCAD oper
 1. Ensure no other process is using ports 9875/9876
 1. Try restarting FreeCAD
 
-### Connection Refused from Robust MCP Server
+### Connection Refused from MCP+ Server
 
-**Problem:** Robust MCP Server reports "Connection refused"
+**Problem:** MCP+ server reports "Connection refused"
 
 **Solution:**
 
 1. Verify the bridge is running (green status indicator)
-1. Check that ports match between workbench and Robust MCP Server config
+1. Check that ports match between workbench and MCP+ server config
 1. If using Docker, ensure you're using `host.docker.internal` as the host
 
 ### Headless Mode Hangs

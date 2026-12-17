@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""View and screenshot tools for FreeCAD Robust MCP Server.
+"""View and screenshot tools for MCP+ server.
 
 This module provides tools for controlling the 3D view and
 capturing screenshots. Based on learnings from neka-nat which
@@ -14,10 +14,10 @@ from typing import Any
 
 
 def register_view_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register view-related tools with the Robust MCP Server.
+    """Register view-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 

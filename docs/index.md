@@ -1,6 +1,6 @@
-# FreeCAD Robust MCP Suite
+# MCP+
 
-Welcome to the FreeCAD Robust MCP Suite documentation.
+Welcome to the MCP+ documentation.
 
 This project provides an [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server and FreeCAD workbench that enable integration between AI assistants (Claude, GPT, and other MCP-compatible tools) and [FreeCAD](https://www.freecadweb.org/), allowing AI-assisted development and debugging of 3D models, macros, and workbenches.
 
@@ -18,13 +18,13 @@ This project provides an [MCP (Model Context Protocol)](https://modelcontextprot
 ## Quick Start
 
 ```bash
-# Install the Robust MCP Server
+# Install the MCP+ server
 pip install freecad-robust-mcp
 
 # Install the workbench via FreeCAD Addon Manager
-# (search for "Robust MCP" - the package is "FreeCAD Robust MCP Suite")
+# (search for "MCP+" - the package is "MCP+")
 
-# Start FreeCAD and switch to the "Robust MCP Bridge" workbench
+# Start FreeCAD and switch to the "MCP+" workbench
 # Click "Start Bridge" in the toolbar
 
 # Configure your MCP client and start building!
@@ -48,7 +48,7 @@ See [Connection Modes](guide/connection-modes.md) for details on choosing the ri
 
 ## GUI vs Headless Mode
 
-The Robust MCP Server works with FreeCAD in both GUI and headless mode:
+The MCP+ server works with FreeCAD in both GUI and headless mode:
 
 | Feature                  | Headless | GUI |
 | ------------------------ | -------- | --- |
@@ -88,11 +88,11 @@ See [Macros Guide](guide/macros.md) for details on using macros with the MCP ser
 
 ## Links
 
-- [GitHub Repository](https://github.com/spkane/freecad-robust-mcp-and-more) - Source code and issue tracker
+- [GitHub Repository](https://github.com/Connor9220/freecad-mcp-plus) - Source code and issue tracker
 - [PyPI Package](https://pypi.org/project/freecad-robust-mcp/) - Python package for pip installation
 - [Docker Hub](https://hub.docker.com/r/spkane/freecad-robust-mcp) - Pre-built Docker images
 
 ---
 
 !!! tip "Share This Documentation"
-    Direct link: **[https://spkane.github.io/freecad-robust-mcp-and-more/](https://spkane.github.io/freecad-robust-mcp-and-more/)**
+    Direct link: **[https://github.com/Connor9220/freecad-mcp-plus/tree/main/docs](https://github.com/Connor9220/freecad-mcp-plus/tree/main/docs)**

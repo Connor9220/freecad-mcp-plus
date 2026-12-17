@@ -186,7 +186,7 @@ class TestSocketBridgeScreenshot:
 
         addon_wire = "freecad.MCPPlus.freecad_mcp_bridge.wire"
         with mock.patch.dict("sys.modules", {addon_wire: wire}):
-            exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes
+            exec(code, namespace)  # noqa: S102 - runs the generated FreeCAD code on fakes  # nosec B102
         assert namespace["_result_"]["success"] is True
         assert namespace["_result_"]["data"] == "cG5n"
 

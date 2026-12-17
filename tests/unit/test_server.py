@@ -367,12 +367,12 @@ class TestStdioProtocolCleanliness:
         """
         import json
         import os
-        import subprocess
+        import subprocess  # nosec B404
         import time
 
         # Start the MCP server process
         # Use a non-existent FreeCAD host so it won't actually connect
-        proc = subprocess.Popen(  # noqa: S603
+        proc = subprocess.Popen(  # noqa: S603  # nosec B603
             [
                 sys.executable,
                 "-m",
@@ -461,10 +461,10 @@ class TestStdioProtocolCleanliness:
         JSON-RPC messages in stdio mode.
         """
         import os
-        import subprocess
+        import subprocess  # nosec B404
         import time
 
-        proc = subprocess.Popen(  # noqa: S603
+        proc = subprocess.Popen(  # noqa: S603  # nosec B603
             [
                 sys.executable,
                 "-m",

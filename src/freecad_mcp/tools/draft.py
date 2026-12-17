@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Draft tools for FreeCAD Robust MCP Server.
+"""Draft tools for MCP+ server.
 
 This module provides tools for the Draft workbench, with a focus on
 ShapeString for creating 3D text geometry that can be used with PartDesign.
@@ -60,14 +60,14 @@ def _validate_vector(
 
 
 def register_draft_tools(mcp: Any, get_bridge: Callable[[], Awaitable[Any]]) -> None:
-    """Register Draft-related tools with the Robust MCP Server.
+    """Register Draft-related tools with the MCP+ server.
 
     Registers tools for the Draft workbench, primarily focused on ShapeString
     functionality for creating 3D text geometry that can be used with
     PartDesign for embossing, engraving, and extrusion workflows.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
 
     Returns:

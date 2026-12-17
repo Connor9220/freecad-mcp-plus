@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 if TYPE_CHECKING:
-    import xmlrpc.client
+    import xmlrpc.client  # nosec B411
     from collections.abc import Generator
 
 # Mark all tests in this module as integration tests

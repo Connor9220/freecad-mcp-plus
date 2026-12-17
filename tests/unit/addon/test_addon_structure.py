@@ -1,4 +1,4 @@
-"""Tests for the FreeCAD Robust MCP workbench addon structure.
+"""Tests for the MCP+ workbench addon structure.
 
 These tests verify that the addon has the correct file structure and
 that the Python files are valid (can be parsed).

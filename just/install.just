@@ -2,8 +2,8 @@
 # Usage: just install::mcp-server, just install::mcp-bridge-workbench, etc.
 #
 # This module installs components for end users:
-# - Robust MCP Server (as a uv tool, available system-wide)
-# - Robust MCP Bridge Workbench (FreeCAD addon)
+# - MCP+ server (as a uv tool, available system-wide)
+# - MCP+ workbench (FreeCAD addon)
 #
 # For developer setup (Python dependencies in virtualenv), use: just dev::install-deps
 
@@ -70,10 +70,10 @@ _freecad-dirs:
     DIRS_EOF
 
 # =============================================================================
-# Robust MCP Server Installation
+# MCP+ Server Installation
 # =============================================================================
 
-# Install the Robust MCP Server as a user tool (available system-wide via uv)
+# Install the MCP+ server as a user tool (available system-wide via uv)
 # Uses cached builds for faster installation. For development with uncommitted
 # changes, use mcp-server-clean instead.
 mcp-server:
@@ -81,7 +81,7 @@ mcp-server:
     set -euo pipefail
     PROJECT_DIR="{{project_root}}"
 
-    echo "Installing Robust MCP Server as a uv tool..."
+    echo "Installing MCP+ server as a uv tool..."
     echo ""
 
     # Install from the local project directory
@@ -90,7 +90,7 @@ mcp-server:
 
     echo ""
     echo "=========================================="
-    echo "Robust MCP Server installed!"
+    echo "MCP+ server installed!"
     echo "=========================================="
     echo ""
     echo "The 'freecad-mcp' command is now available system-wide."
@@ -116,18 +116,18 @@ mcp-server-clean:
     uv cache clean --force 2>/dev/null || true
     just install::mcp-server
 
-# Uninstall the Robust MCP Server tool
+# Uninstall the MCP+ server tool
 uninstall-mcp-server:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "Uninstalling Robust MCP Server..."
-    uv tool uninstall freecad-robust-mcp || echo "Robust MCP Server was not installed as a uv tool"
+    echo "Uninstalling MCP+ server..."
+    uv tool uninstall freecad-mcp-plus || echo "MCP+ server was not installed as a uv tool"
 
 # =============================================================================
-# Robust MCP Bridge Workbench Installation
+# MCP+ Workbench Installation
 # =============================================================================
 
-# Install the FreeCAD Robust MCP workbench addon to FreeCAD's Mod directory
+# Install the MCP+ workbench addon to FreeCAD's Mod directory
 # Uses new-style namespace package format: Mod/MCPPlus/freecad/MCPPlus/
 mcp-bridge-workbench:
     #!/usr/bin/env bash
@@ -228,7 +228,7 @@ mcp-bridge-workbench:
         })
 
         # Add metadata
-        name_text = wb_name.text if wb_name is not None else 'Robust MCP Bridge'
+        name_text = wb_name.text if wb_name is not None else 'MCP+'
         ET.SubElement(standalone, 'name').text = name_text
         desc_text = wb_description.text if wb_description is not None else 'MCP Bridge for FreeCAD'
         ET.SubElement(standalone, 'description').text = desc_text
@@ -312,19 +312,19 @@ mcp-bridge-workbench:
 
     echo ""
     echo "=========================================="
-    echo "FreeCAD Robust MCP Workbench installed!"
+    echo "MCP+ workbench installed!"
     echo "=========================================="
     echo ""
     echo "Installation path: $ADDON_DEST"
     echo ""
     echo "To use:"
     echo "  1. Start FreeCAD"
-    echo "  2. Select the 'Robust MCP Bridge' workbench from the workbench selector"
+    echo "  2. Select the 'MCP+' workbench from the workbench selector"
     echo "  3. Click 'Start MCP Bridge' in the toolbar"
     echo "  4. Connect your MCP client (Claude Code, etc.) to FreeCAD"
     echo ""
 
-# Uninstall the FreeCAD Robust MCP workbench addon
+# Uninstall the MCP+ workbench addon
 uninstall-mcp-bridge-workbench:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -340,7 +340,7 @@ uninstall-mcp-bridge-workbench:
 
     if [[ -d "$ADDON_DEST" ]]; then
         rm -rf "$ADDON_DEST"
-        echo "FreeCAD Robust MCP Workbench uninstalled from: $ADDON_DEST"
+        echo "MCP+ workbench uninstalled from: $ADDON_DEST"
     else
         echo "Workbench not found at: $ADDON_DEST"
     fi
@@ -390,12 +390,12 @@ status:
     echo "=========================================="
     echo ""
 
-    # Check Robust MCP Server (installed as uv tool)
+    # Check MCP+ server (installed as uv tool)
     if command -v freecad-mcp &> /dev/null; then
         MCP_VERSION=$(freecad-mcp --version 2>/dev/null || echo "unknown")
         MCP_PATH=$(command -v freecad-mcp)
         MCP_MOD_TIME=$(get_mod_time "$MCP_PATH")
-        echo "✓ Robust MCP Server: INSTALLED (as uv tool)"
+        echo "✓ MCP+ server: INSTALLED (as uv tool)"
         echo "  Version: $MCP_VERSION"
         echo "  Updated: $MCP_MOD_TIME"
         echo "  Run: freecad-mcp"
@@ -403,17 +403,17 @@ status:
         # Dev environment exists - check if synced by looking for .venv
         if [[ -d "{{project_root}}/.venv" ]]; then
             DEV_VERSION=$(cd "{{project_root}}" && uv run python -c "from freecad_mcp import __version__; print(__version__)" 2>/dev/null || echo "unknown")
-            echo "✓ Robust MCP Server: AVAILABLE (via dev environment)"
+            echo "✓ MCP+ server: AVAILABLE (via dev environment)"
             echo "  Version: $DEV_VERSION"
             echo "  Run: just mcp::run"
             echo "  For system-wide install: just install::mcp-server"
         else
-            echo "○ Robust MCP Server: DEV SOURCE AVAILABLE (needs setup)"
+            echo "○ MCP+ server: DEV SOURCE AVAILABLE (needs setup)"
             echo "  Setup: uv sync --all-extras"
             echo "  Then run: just mcp::run"
         fi
     else
-        echo "✗ Robust MCP Server: NOT INSTALLED"
+        echo "✗ MCP+ server: NOT INSTALLED"
         echo "  Install: just install::mcp-server"
     fi
     echo ""
@@ -449,7 +449,7 @@ status:
             WB_VERSION=$(extract_package_version "$WB_PATH/package.xml")
         fi
         WB_MOD_TIME=$(get_mod_time "$WB_CODE_PATH/init_gui.py")
-        echo "✓ Robust MCP Bridge Workbench: INSTALLED"
+        echo "✓ MCP+ workbench: INSTALLED"
         echo "  Version: $WB_VERSION"
         echo "  Updated: $WB_MOD_TIME"
         echo "  Path: $WB_PATH"
@@ -460,7 +460,7 @@ status:
             WB_VERSION=$(extract_package_version "$MOD_DIR/freecad/MCPPlus/package.xml")
         fi
         WB_MOD_TIME=$(get_mod_time "$MOD_DIR/freecad/MCPPlus/init_gui.py")
-        echo "⚠ Robust MCP Bridge Workbench: INSTALLED (incorrect namespace format)"
+        echo "⚠ MCP+ workbench: INSTALLED (incorrect namespace format)"
         echo "  Version: $WB_VERSION"
         echo "  Updated: $WB_MOD_TIME"
         echo "  Path: $MOD_DIR/freecad/MCPPlus"
@@ -472,13 +472,13 @@ status:
             WB_VERSION=$(extract_package_version "$MOD_DIR/FreecadMCPPlus/package.xml")
         fi
         WB_MOD_TIME=$(get_mod_time "$MOD_DIR/FreecadMCPPlus/InitGui.py")
-        echo "⚠ Robust MCP Bridge Workbench: INSTALLED (legacy format)"
+        echo "⚠ MCP+ workbench: INSTALLED (legacy format)"
         echo "  Version: $WB_VERSION"
         echo "  Updated: $WB_MOD_TIME"
         echo "  Path: $MOD_DIR/FreecadMCPPlus"
         echo "  Note: Reinstall to upgrade to new format: just install::mcp-bridge-workbench"
     else
-        echo "✗ Robust MCP Bridge Workbench: NOT INSTALLED"
+        echo "✗ MCP+ workbench: NOT INSTALLED"
         echo "  Install: just install::mcp-bridge-workbench"
     fi
     echo ""
@@ -513,7 +513,7 @@ status:
 uninstall:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "Uninstalling all Robust MCP components..."
+    echo "Uninstalling all MCP+ components..."
     echo ""
     just install::uninstall-mcp-server
     echo ""
@@ -529,7 +529,7 @@ cleanup:
     # Set FreeCAD directories
     eval "$(just install::_freecad-dirs)"
 
-    echo "Cleaning up all Robust MCP installations..."
+    echo "Cleaning up all MCP+ installations..."
     echo ""
 
     # Uninstall current components

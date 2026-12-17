@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 Sean P. Kane <spkane@gmail.com>
 # SPDX-FileNotice: Part of MCP+.
 
-"""Validation tools for FreeCAD Robust MCP Server.
+"""Validation tools for MCP+ server.
 
 This module provides tools for validating FreeCAD objects and documents,
 checking for errors, and providing automatic rollback capabilities.
@@ -20,10 +20,10 @@ from freecad_mcp.tools.approval import require_approval
 def register_validation_tools(
     mcp: Any, get_bridge: Callable[[], Awaitable[Any]]
 ) -> None:
-    """Register validation-related tools with the Robust MCP Server.
+    """Register validation-related tools with the MCP+ server.
 
     Args:
-        mcp: The FastMCP (Robust MCP Server) instance.
+        mcp: The FastMCP (MCP+ server) instance.
         get_bridge: Async function to get the active bridge.
     """
 
